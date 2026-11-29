@@ -144,6 +144,8 @@ class QuizActivity : AppCompatActivity() {
                             val card = getCard(id)
                             val note = getNote(card.nid)
                             val deckName = decks.name(card.did)
+                            // only the first template (forward card) matches fields 1 and 2; skip reverse/extra cards
+                            if (card.ord != 0 || note.fields.size < 2) return@mapNotNull null
                             val f = note.fields
                             val raw = f[0] + f[1]
                             if (raw.contains("{{c") || Regex("(?i)<img|<object|<audio|<video|\\[sound|<embed|<br|<div|<p>|<ul|<ol|<table").containsMatchIn(raw)) {
