@@ -134,7 +134,7 @@ class ExternalEntryPointsUndecidedStorageTest : RobolectricTest() {
     }
 
     private fun queryContentProvider(className: String) {
-        grantPermissions(FlashCardsContract.READ_WRITE_PERMISSION)
+        grantPermissions(FlashCardsContract.getPermission(BuildConfig.APPLICATION_ID))
         val providerClass = Class.forName(className).asSubclass(ContentProvider::class.java)
         val provider =
             Robolectric
