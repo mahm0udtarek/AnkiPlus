@@ -39,9 +39,9 @@
         <item name="selectedRowBackgroundColor">#ececec</item>
         <item name="dynDeckColor">#2222bb</item>
         <!-- Count colors -->
-        <item name="newCountColor">#0A9AD8</item>
+        <item name="newCountColor">#0679B0</item>
         <item name="learnCountColor">@color/material_red_700</item>
-        <item name="reviewCountColor">#1FB866</item>
+        <item name="reviewCountColor">#148043</item>
         <item name="buryCountColor">@color/disabled_gray_light</item>
         <item name="zeroCountColor">@color/zero_count_color</item>
         <!-- Study Screen colors -->
@@ -62,7 +62,7 @@
         <item name="goodBackgroundColor">#C8E6C9</item>
         <item name="easyBackgroundColor">@color/material_light_blue_100</item>
         <!-- Study Screen button drawables -->
-        <item name="showAnswerButtonBackground">#1FB866</item>
+        <item name="showAnswerButtonBackground">#148043</item>
         <item name="showAnswerColor">@color/material_blue_grey_700</item>
         <!-- Card Browser Colors -->
         <item name="cardBrowserDivider">#CCCCCC</item>
@@ -131,10 +131,10 @@
         <!-- Bottom navigation -->
         <item name="bottomNavIndicatorColor">?attr/appBarColor</item>
         <item name="showAnswerTextColor">@color/white</item>
-        <item name="againButtonTextColor">#D93A2F</item>
-        <item name="hardButtonTextColor">#E08A0B</item>
-        <item name="goodButtonTextColor">#0A8DB0</item>
-        <item name="easyButtonTextColor">#4A9D1A</item>
+        <item name="againButtonTextColor">#B42318</item>
+        <item name="hardButtonTextColor">#8F5200</item>
+        <item name="goodButtonTextColor">#07688A</item>
+        <item name="easyButtonTextColor">#2F7A12</item>
         <item name="againIconColor">?againTextColor</item>
         <item name="hardIconColor">?hardTextColor</item>
         <item name="goodIconColor">?goodTextColor</item>

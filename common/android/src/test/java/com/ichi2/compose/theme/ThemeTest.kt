@@ -142,7 +142,7 @@ class ThemeTest {
         val colors = context.toAnkiDroidColors(context.toMaterial3ColorScheme())
         assertEquals(0xFFC8E6C9.toInt(), colors.goodButton.toArgb())
         assertEquals(ContextCompat.getColor(appContext, R.color.material_green_900), colors.onGoodButton.toArgb())
-        assertEquals(0xFF1FB866.toInt(), colors.showAnswerButton.toArgb())
+        assertEquals(0xFF148043.toInt(), colors.showAnswerButton.toArgb())
     }
 
     @Test

@@ -45,7 +45,7 @@
         <item name="buryCountColor">@color/disabled_gray_dark</item>
         <item name="zeroCountColor">@color/zero_count_color</item>
         <!-- Study Screen colors -->
-        <item name="showAnswerButtonBackground">#1FB866</item>
+        <item name="showAnswerButtonBackground">#148043</item>
         <item name="againButtonBackground">#4A2523</item>
         <item name="hardButtonBackground">#4A3517</item>
         <item name="goodButtonBackground">#12384A</item>
