@@ -54,14 +54,14 @@ class CardContentProviderCursorTest : RobolectricTest() {
         grantPermissions(FlashCardsContract.getPermission(BuildConfig.APPLICATION_ID))
         return Robolectric
             .buildContentProvider(CardContentProvider::class.java)
-            .create(FlashCardsContract.AUTHORITY)
+            .create(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID))
             .get()
     }
 
     private fun queryNote(noteId: NoteId): Cursor =
         assertNotNull(
             createProvider().query(
-                uri = FlashCardsContract.Note.CONTENT_URI_V2,
+                uri = FlashCardsContract.Note.getContentUriV2(FlashCardsContract.getAuthorityUri(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID))),
                 projection = arrayOf(FlashCardsContract.Note._ID),
                 selection = "id=?",
                 selectionArgs = arrayOf(noteId.toString()),

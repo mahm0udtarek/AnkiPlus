@@ -39,7 +39,7 @@ class CardContentProviderStartupTest : RobolectricTest() {
         grantPermissions(FlashCardsContract.getPermission(BuildConfig.APPLICATION_ID))
         // Model a provider created before application startup has configured storage.
         targetContext.sharedPrefs().edit { remove(CollectionHelper.PREF_COLLECTION_PATH) }
-        provider = Robolectric.buildContentProvider(CardContentProvider::class.java).create(FlashCardsContract.AUTHORITY).get()
+        provider = Robolectric.buildContentProvider(CardContentProvider::class.java).create(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID)).get()
     }
 
     @After
@@ -97,5 +97,5 @@ class CardContentProviderStartupTest : RobolectricTest() {
     }
 
     private fun queryDeckCount(): Int =
-        assertNotNull(provider.query(FlashCardsContract.Deck.CONTENT_ALL_URI, null, null, null, null)).use { it.count }
+        assertNotNull(provider.query(FlashCardsContract.Deck.getContentAllUri(FlashCardsContract.getAuthorityUri(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID))), null, null, null, null)).use { it.count }
 }
