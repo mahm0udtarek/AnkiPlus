@@ -100,8 +100,7 @@ class QuizActivity : AppCompatActivity() {
                 textSize = 16f
                 gravity = Gravity.CENTER
                 setPadding(0, dp(16), 0, 0)
-                androidx.core.view.ViewCompat
-                    .setAccessibilityLiveRegion(this, androidx.core.view.ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
         root =
             LinearLayout(this).apply {
