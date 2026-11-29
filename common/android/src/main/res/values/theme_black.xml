@@ -17,10 +17,10 @@
         <item name="colorSurfaceContainerHigh">#151515</item>
         <item name="colorSurfaceContainer">#040A0E</item>
         <item name="android:colorBackground">@color/black</item>
-        <item name="android:windowBackground">@color/ankiplus_bg</item>
+        <item name="android:windowBackground">#0E1B2E</item>
         <item name="preferenceCategoryTitleTextColor">?attr/colorSecondary</item>
         <!-- Action bar styles -->
-        <item name="appBarColor">@color/ankiplus_bg</item>
+        <item name="appBarColor">#0E1B2E</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="windowActionModeOverlay">true</item>
@@ -44,7 +44,7 @@
         <!-- Study Screen colors -->
         <item name="showAnswerButtonBackground">#0c1215</item>
         <item name="showAnswerColor">@color/black</item>
-        <item name="topBarColor">@color/ankiplus_bg</item>
+        <item name="topBarColor">#0E1B2E</item>
         <item name="maxTimerColor">@color/material_red_300</item>
         <item name="showAnswerTextColor">@color/white</item>
         <item name="againButtonTextColor">#FFB4AB</item>
