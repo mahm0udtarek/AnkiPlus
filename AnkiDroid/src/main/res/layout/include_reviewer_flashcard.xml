@@ -68,7 +68,7 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         android:rotation="-12"
-        android:text="Got it"
+        android:text="@string/ankiplus_got_it"
         android:textColor="#43B85B"
         android:textSize="24sp"
         android:textStyle="bold" />
@@ -89,7 +89,7 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         android:rotation="12"
-        android:text="Again"
+        android:text="@string/ankiplus_again"
         android:textColor="#E5534B"
         android:textSize="24sp"
         android:textStyle="bold" />

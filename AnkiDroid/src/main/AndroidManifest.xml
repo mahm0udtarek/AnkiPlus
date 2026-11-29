@@ -268,7 +268,7 @@
         </activity-alias>
         <activity
             android:name="com.ichi2.anki.QuizActivity"
-            android:label="Quiz"
+            android:label="@string/ankiplus_quiz"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
             android:exported="false" />
 

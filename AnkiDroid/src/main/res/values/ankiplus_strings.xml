@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="ankiplus_stat_goal">GOAL</string>
+    <string name="ankiplus_stat_today">TODAY</string>
+    <string name="ankiplus_stat_streak">STREAK</string>
+    <string name="ankiplus_start_learning">START LEARNING</string>
+    <string name="ankiplus_got_it">Got it</string>
+    <string name="ankiplus_again">Again</string>
+    <string name="ankiplus_daily_goal_title">Daily goal (cards)</string>
+    <string name="ankiplus_save">Save</string>
+    <string name="ankiplus_quiz">Quiz</string>
+    <string name="ankiplus_quiz_choose_deck">Choose a deck</string>
+    <string name="ankiplus_quiz_all_decks">All decks</string>
+    <string name="ankiplus_quiz_loading">Loading…</string>
+    <string name="ankiplus_quiz_need_cards">This deck needs at least 4 cards with different answers.</string>
+    <string name="ankiplus_quiz_not_enough">Not enough similar cards in this deck to build a quiz.</string>
+    <string name="ankiplus_quiz_choose_another">Choose another deck</string>
+    <string name="ankiplus_quiz_finished">Finished</string>
+    <string name="ankiplus_quiz_score">Score: %1$d / %2$d</string>
+    <string name="ankiplus_quiz_question_n_of_m">Question %1$d of %2$d</string>
+    <string name="ankiplus_quiz_play_again">Play again</string>
+    <string name="ankiplus_quiz_choose_deck_button">Choose deck</string>
+    <string name="ankiplus_quiz_close">Close</string>
+    <string name="ankiplus_quiz_correct">Correct!</string>
+    <string name="ankiplus_quiz_answer_was">Answer: %1$s</string>
+</resources>
