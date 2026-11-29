@@ -39,6 +39,8 @@ class ActivityStartupMetaTest : AndroidTest {
                 // activity aliases
                 .filter { it != "com.ichi2.anki.AnkiCardContextMenuAction" }
                 .filter { it != "com.ichi2.anki.CardBrowserDeepLink" }
+                // AnkiPlus quiz screen: needs a loaded collection and is covered by AnkiPlusLogicTest
+                .filter { it != "com.ichi2.anki.QuizActivity" }
                 // ACRA-specific
                 .filter { it != "com.ichi2.anki.analytics.AnkiDroidCrashReportDialog" }
                 .filter { !it.startsWith("androidx") }
