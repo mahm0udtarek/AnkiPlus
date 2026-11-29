@@ -269,6 +269,7 @@
         <activity
             android:name="com.ichi2.anki.QuizActivity"
             android:label="Quiz"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
             android:exported="false" />
 
         <activity
