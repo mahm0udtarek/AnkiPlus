@@ -24,4 +24,5 @@
     <string name="ankiplus_quiz_close">Close</string>
     <string name="ankiplus_quiz_correct">Correct!</string>
     <string name="ankiplus_quiz_answer_was">Answer: %1$s</string>
+    <string name="ankiplus_edit_goal_action">Edit daily goal</string>
 </resources>

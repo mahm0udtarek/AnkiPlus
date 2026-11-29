@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ankiplus_bg">#F2F6FC</color>
-    <color name="ankiplus_stat_blue">#0A9AD8</color>
-    <color name="ankiplus_stat_green">#2E9E4F</color>
-    <color name="ankiplus_stat_orange">#E0861A</color>
+    <color name="ankiplus_stat_blue">#0679B0</color>
+    <color name="ankiplus_stat_green">#1A7F37</color>
+    <color name="ankiplus_stat_orange">#A65A00</color>
     <color name="ankiplus_card">#FFFFFF</color>
 </resources>

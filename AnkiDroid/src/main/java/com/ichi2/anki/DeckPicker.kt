@@ -902,6 +902,12 @@ open class DeckPicker :
             deckPickerBinding.statGoalValue.text = goalCards.toString()
             deckPickerBinding.statTodayValue.text = studiedCount.toString()
             deckPickerBinding.statStreakValue.text = streakShown.toString()
+            androidx.core.view.ViewCompat.replaceAccessibilityAction(
+                deckPickerBinding.goalHeaderCard,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                getString(R.string.ankiplus_edit_goal_action),
+                null,
+            )
             deckPickerBinding.goalHeaderCard.setOnLongClickListener {
                 val input = android.widget.EditText(this@DeckPicker)
                 input.inputType = android.text.InputType.TYPE_CLASS_NUMBER

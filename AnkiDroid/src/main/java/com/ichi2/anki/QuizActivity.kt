@@ -35,9 +35,13 @@ class QuizActivity : AppCompatActivity() {
         val qw: Set<String> = emptySet(),
     )
 
-    private val accent = "#0A9AD8".toColorInt()
-    private val good = "#2E9E4F".toColorInt()
-    private val bad = "#D64545".toColorInt()
+    // Fills carry white text, so they use darker shades (WCAG AA 4.5:1 against white).
+    private val accent = "#0879BE".toColorInt()
+    private val good = "#1A7F37".toColorInt()
+    private val bad = "#C93A3A".toColorInt()
+    // Text drawn on the card follows the light/dark aware stat colours.
+    private val accentText get() = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_stat_blue)
+    private val goodText get() = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_stat_green)
     private lateinit var root: LinearLayout
     private lateinit var title: TextView
     private lateinit var questionView: TextView
@@ -70,7 +74,7 @@ class QuizActivity : AppCompatActivity() {
         title =
             TextView(this).apply {
                 textSize = 14f
-                setTextColor(accent)
+                setTextColor(accentText)
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
             }
         questionView =
@@ -266,7 +270,7 @@ class QuizActivity : AppCompatActivity() {
                 if (ok) score++
                 resultView.text =
                     if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_answer_was, q.answer)
-                resultView.setTextColor(if (ok) good else bad)
+                resultView.setTextColor(if (ok) goodText else bad)
                 for (i in 0 until optionsBox.childCount) {
                     val v = optionsBox.getChildAt(i) as MaterialButton
                     v.isEnabled = false
