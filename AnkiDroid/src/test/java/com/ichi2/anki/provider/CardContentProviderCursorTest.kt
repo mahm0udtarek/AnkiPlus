@@ -61,7 +61,10 @@ class CardContentProviderCursorTest : RobolectricTest() {
     private fun queryNote(noteId: NoteId): Cursor =
         assertNotNull(
             createProvider().query(
-                uri = FlashCardsContract.Note.getContentUriV2(FlashCardsContract.getAuthorityUri(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID))),
+                uri =
+                    FlashCardsContract.Note.getContentUriV2(
+                        FlashCardsContract.getAuthorityUri(FlashCardsContract.getAuthority(BuildConfig.APPLICATION_ID)),
+                    ),
                 projection = arrayOf(FlashCardsContract.Note._ID),
                 selection = "id=?",
                 selectionArgs = arrayOf(noteId.toString()),
