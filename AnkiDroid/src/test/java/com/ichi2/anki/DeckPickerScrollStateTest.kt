@@ -157,7 +157,7 @@ class DeckPickerScrollStateTest : RobolectricTest() {
         assertTrue(selection.isCompleted)
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(target, original.viewModel.focusedDeck)
-        assertEquals(30 to -14, visiblePosition(original))
+        assertEquals(30 to scrolledTop(original), visiblePosition(original))
 
         controller.recreate()
         settle(controller.get())
@@ -277,9 +277,15 @@ class DeckPickerScrollStateTest : RobolectricTest() {
     }
 
     private fun scrollAwayFromSelection(activity: DeckPicker) {
-        (list(activity).layoutManager as LinearLayoutManager).scrollToPositionWithOffset(30, -14)
+        (list(activity).layoutManager as LinearLayoutManager).scrollToPositionWithOffset(30, -17)
         advanceRobolectricLooper()
-        assertEquals(30 to -14, visiblePosition(activity))
+        assertEquals(30 to scrolledTop(activity), visiblePosition(activity))
+    }
+
+    /** The scroll offset is applied to the row's margin edge, so the visible top is offset by the row's top margin. */
+    private fun scrolledTop(activity: DeckPicker): Int {
+        val row = (list(activity).layoutManager as LinearLayoutManager).findViewByPosition(30)!!
+        return -17 + (row.layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin
     }
 
     private fun list(activity: DeckPicker): RecyclerView = activity.findViewById(R.id.decks)
