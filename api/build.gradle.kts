@@ -21,11 +21,11 @@ configure<LibraryExtension> {
             libs.versions.apiMinSdk
                 .get()
                 .toInt()
-        buildConfigField("String", "ANKI_PACKAGE_NAME", "\"com.ichi2.ankiplus\"")
+        buildConfigField("String", "ANKI_PACKAGE_NAME", "\"com.ichi2.anki\"")
     }
     buildTypes {
         debug {
-            buildConfigField("String", "ANKI_PACKAGE_NAME", "\"com.ichi2.ankiplus.debug\"")
+            buildConfigField("String", "ANKI_PACKAGE_NAME", "\"com.ichi2.anki.debug\"")
         }
         release {
             isMinifyEnabled = false
