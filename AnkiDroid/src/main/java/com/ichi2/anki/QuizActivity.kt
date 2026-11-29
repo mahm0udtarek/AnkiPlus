@@ -39,9 +39,14 @@ class QuizActivity : AppCompatActivity() {
     private val accent = "#0879BE".toColorInt()
     private val good = "#1A7F37".toColorInt()
     private val bad = "#C93A3A".toColorInt()
+
     // Text drawn on the card follows the light/dark aware stat colours.
-    private val accentText get() = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_stat_blue)
-    private val goodText get() = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_stat_green)
+    private val accentText get() =
+        androidx.core.content.ContextCompat
+            .getColor(this, R.color.ankiplus_stat_blue)
+    private val goodText get() =
+        androidx.core.content.ContextCompat
+            .getColor(this, R.color.ankiplus_stat_green)
     private lateinit var root: LinearLayout
     private lateinit var title: TextView
     private lateinit var questionView: TextView
