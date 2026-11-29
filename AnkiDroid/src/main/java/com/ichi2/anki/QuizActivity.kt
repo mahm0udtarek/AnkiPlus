@@ -6,7 +6,6 @@ package com.ichi2.anki
 
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Html
 import android.view.Gravity
@@ -63,20 +62,24 @@ class QuizActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val surface = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_card)
+        val surface =
+            androidx.core.content.ContextCompat
+                .getColor(this, R.color.ankiplus_card)
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-        title = TextView(this).apply {
-            textSize = 14f
-            setTextColor(accent)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
-        questionView = TextView(this).apply {
-            textSize = 22f
-            setTextColor(onSurface)
-            gravity = Gravity.CENTER
-            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
-            setPadding(dp(20), dp(36), dp(20), dp(36))
-        }
+        title =
+            TextView(this).apply {
+                textSize = 14f
+                setTextColor(accent)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+        questionView =
+            TextView(this).apply {
+                textSize = 22f
+                setTextColor(onSurface)
+                gravity = Gravity.CENTER
+                textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+                setPadding(dp(20), dp(36), dp(20), dp(36))
+            }
         questionCard =
             MaterialCardView(this).apply {
                 radius = dp(28).toFloat()
@@ -89,26 +92,33 @@ class QuizActivity : AppCompatActivity() {
                         bottomMargin = dp(24)
                     }
             }
-        androidx.core.view.ViewCompat.setAccessibilityHeading(title, true)
+        androidx.core.view.ViewCompat
+            .setAccessibilityHeading(title, true)
         optionsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        resultView = TextView(this).apply {
-            textSize = 16f
-            gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, 0)
-            androidx.core.view.ViewCompat.setAccessibilityLiveRegion(this, androidx.core.view.ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
-        }
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(40), dp(20), dp(20))
-            addView(title)
-            addView(questionCard)
-            addView(optionsBox)
-            addView(resultView)
-        }
+        resultView =
+            TextView(this).apply {
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(16), 0, 0)
+                androidx.core.view.ViewCompat
+                    .setAccessibilityLiveRegion(this, androidx.core.view.ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+            }
+        root =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), dp(40), dp(20), dp(20))
+                addView(title)
+                addView(questionCard)
+                addView(optionsBox)
+                addView(resultView)
+            }
         setContentView(
             ScrollView(this).apply {
                 fitsSystemWindows = true
-                setBackgroundColor(androidx.core.content.ContextCompat.getColor(this@QuizActivity, R.color.ankiplus_bg))
+                setBackgroundColor(
+                    androidx.core.content.ContextCompat
+                        .getColor(this@QuizActivity, R.color.ankiplus_bg),
+                )
                 addView(root)
             },
         )
@@ -137,63 +147,81 @@ class QuizActivity : AppCompatActivity() {
         title.setText(R.string.ankiplus_quiz_loading)
         optionsBox.removeAllViews()
         loadJob?.cancel()
-        loadJob = lifecycleScope.launch {
-            val cards =
-                withCol {
-                    val ids = findCards(query).shuffled().take(300)
-                    ids.mapNotNull { id ->
-                        try {
-                            val card = getCard(id)
-                            val note = getNote(card.nid)
-                            val deckName = decks.name(card.did)
-                            // only the first template (forward card) matches fields 1 and 2; skip reverse/extra cards
-                            if (card.ord != 0 || note.fields.size < 2) return@mapNotNull null
-                            val f = note.fields
-                            val raw = f[0] + f[1]
-                            if (raw.contains("{{c") || Regex("(?i)<img|<object|<audio|<video|\\[sound|<embed|<br|<div|<p>|<ul|<ol|<table").containsMatchIn(raw)) {
+        loadJob =
+            lifecycleScope.launch {
+                val cards =
+                    withCol {
+                        val ids = findCards(query).shuffled().take(300)
+                        ids.mapNotNull { id ->
+                            try {
+                                val card = getCard(id)
+                                val note = getNote(card.nid)
+                                val deckName = decks.name(card.did)
+                                // only the first template (forward card) matches fields 1 and 2; skip reverse/extra cards
+                                if (card.ord != 0 || note.fields.size < 2) return@mapNotNull null
+                                val f = note.fields
+                                val raw = f[0] + f[1]
+                                if (raw.contains("{{c") ||
+                                    Regex("(?i)<img|<object|<audio|<video|\\[sound|<embed|<br|<div|<p>|<ul|<ol|<table").containsMatchIn(raw)
+                                ) {
+                                    null
+                                } else {
+                                    val qq = plain(f[0])
+                                    val aa = plain(f[1])
+                                    if (qq.contains('\n') || aa.contains('\n') || qq.length > 120 || aa.length > 60 ||
+                                        aa.contains('\uFFFC')
+                                    ) {
+                                        null
+                                    } else {
+                                        Q(
+                                            qq,
+                                            aa,
+                                            card.did,
+                                            deckName.substringBeforeLast("::", deckName),
+                                            note.tags.map { it.lowercase() }.toSet(),
+                                            AnkiPlusLogic.words(qq),
+                                        )
+                                    }
+                                }
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
                                 null
-                            } else {
-                                val qq = plain(f[0])
-                                val aa = plain(f[1])
-                                if (qq.contains('\n') || aa.contains('\n') || qq.length > 120 || aa.length > 60 || aa.contains('\uFFFC')) null else Q(qq, aa, card.did, deckName.substringBeforeLast("::", deckName), note.tags.map { it.lowercase() }.toSet(), AnkiPlusLogic.words(qq))
                             }
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            null
                         }
                     }
+                pool = cards.filter { it.question.isNotEmpty() && it.answer.isNotEmpty() }.distinctBy { it.answer }
+                if (pool.size < 4) {
+                    title.setText(R.string.ankiplus_quiz)
+                    questionView.setText(R.string.ankiplus_quiz_need_cards)
+                    optionsBox.removeAllViews()
+                    optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
+                    return@launch
                 }
-            pool = cards.filter { it.question.isNotEmpty() && it.answer.isNotEmpty() }.distinctBy { it.answer }
-            if (pool.size < 4) {
-                title.setText(R.string.ankiplus_quiz)
-                questionView.setText(R.string.ankiplus_quiz_need_cards)
-                optionsBox.removeAllViews()
-                optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
-                return@launch
-            }
-            val built =
-                withContext(Dispatchers.Default) {
-                    val m = HashMap<Q, List<String>>()
-                    val ord =
-                        pool.shuffled().filter { q ->
-                            val d = distractors(q)
-                            if (d.size >= 3) m[q] = d
-                            d.size >= 3
-                        }.take(10)
-                    ord to m
+                val built =
+                    withContext(Dispatchers.Default) {
+                        val m = HashMap<Q, List<String>>()
+                        val ord =
+                            pool
+                                .shuffled()
+                                .filter { q ->
+                                    val d = distractors(q)
+                                    if (d.size >= 3) m[q] = d
+                                    d.size >= 3
+                                }.take(10)
+                        ord to m
+                    }
+                order = built.first
+                distMap = built.second
+                if (order.isEmpty()) {
+                    title.setText(R.string.ankiplus_quiz)
+                    questionView.setText(R.string.ankiplus_quiz_not_enough)
+                    optionsBox.removeAllViews()
+                    optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
+                    return@launch
                 }
-            order = built.first
-            distMap = built.second
-            if (order.isEmpty()) {
-                title.setText(R.string.ankiplus_quiz)
-                questionView.setText(R.string.ankiplus_quiz_not_enough)
-                optionsBox.removeAllViews()
-                optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
-                return@launch
+                show()
             }
-            show()
-        }
     }
 
     private fun distractors(q: Q): List<String> =
@@ -236,7 +264,8 @@ class QuizActivity : AppCompatActivity() {
             b.setOnClickListener {
                 val ok = opt == q.answer
                 if (ok) score++
-                resultView.text = if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_answer_was, q.answer)
+                resultView.text =
+                    if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_answer_was, q.answer)
                 resultView.setTextColor(if (ok) good else bad)
                 for (i in 0 until optionsBox.childCount) {
                     val v = optionsBox.getChildAt(i) as MaterialButton
@@ -276,7 +305,11 @@ class QuizActivity : AppCompatActivity() {
                 backgroundTintList = ColorStateList.valueOf(accent)
                 setTextColor(Color.WHITE)
             } else {
-                backgroundTintList = ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(this@QuizActivity, R.color.ankiplus_card))
+                backgroundTintList =
+                    ColorStateList.valueOf(
+                        androidx.core.content.ContextCompat
+                            .getColor(this@QuizActivity, R.color.ankiplus_card),
+                    )
                 setTextColor(onSurface)
                 strokeColor = ColorStateList.valueOf(accent)
                 strokeWidth = dp(2)

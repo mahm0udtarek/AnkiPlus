@@ -34,7 +34,7 @@ class AnkiPlusLogicTest {
         // 04:00 is the next day
         assertEquals(10, AnkiPlusLogic.studyDay(10 * day + 4 * hour, 0))
         // UTC+2: 01:30 local (23:30 UTC) is still the previous study day
-        assertEquals(10, AnkiPlusLogic.studyDay(11 * day - 30 * 60_000L, 2 * hour) )
+        assertEquals(10, AnkiPlusLogic.studyDay(11 * day - 30 * 60_000L, 2 * hour))
     }
 
     @Test

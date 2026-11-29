@@ -101,7 +101,6 @@ import com.ichi2.anki.android.back.exitViaDoubleTapBackCallback
 import com.ichi2.anki.android.input.ShortcutGroup
 import com.ichi2.anki.android.input.shortcut
 import com.ichi2.anki.android.view.locationInWindow
-import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.common.android.AdaptionUtil
 import com.ichi2.anki.common.android.animationDisabled
 import com.ichi2.anki.common.android.appContext
@@ -116,6 +115,7 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.CollectionHelper
+import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.common.utils.annotation.KotlinCleanup
 import com.ichi2.anki.common.utils.dp
@@ -881,11 +881,22 @@ open class DeckPicker :
             val studiedCount = AnkiPlusLogic.parseStudiedCount(studiedToday)
             val streakPrefs = this@DeckPicker.getSharedPreferences("ankiplus_streak", android.content.Context.MODE_PRIVATE)
             val nowMs = TimeManager.time.intTimeMS()
-            val todayDay = AnkiPlusLogic.studyDay(nowMs, java.util.TimeZone.getDefault().getOffset(nowMs).toLong())
+            val todayDay =
+                AnkiPlusLogic.studyDay(
+                    nowMs,
+                    java.util.TimeZone
+                        .getDefault()
+                        .getOffset(nowMs)
+                        .toLong(),
+                )
             val saved = AnkiPlusLogic.Streak(streakPrefs.getInt("streak", 0), streakPrefs.getLong("last_day", -1L))
             val streak = AnkiPlusLogic.updateStreak(saved, todayDay, studiedCount)
             if (streak != saved) {
-                streakPrefs.edit().putLong("last_day", streak.lastDay).putInt("streak", streak.days).apply()
+                streakPrefs
+                    .edit()
+                    .putLong("last_day", streak.lastDay)
+                    .putInt("streak", streak.days)
+                    .apply()
             }
             val streakShown = AnkiPlusLogic.streakToShow(streak, todayDay)
             val goalCards = streakPrefs.getInt("goal", 20).coerceAtLeast(1)
@@ -896,7 +907,8 @@ open class DeckPicker :
                 val input = android.widget.EditText(this@DeckPicker)
                 input.inputType = android.text.InputType.TYPE_CLASS_NUMBER
                 input.setText(goalCards.toString())
-                androidx.appcompat.app.AlertDialog.Builder(this@DeckPicker)
+                androidx.appcompat.app.AlertDialog
+                    .Builder(this@DeckPicker)
                     .setTitle(R.string.ankiplus_daily_goal_title)
                     .setView(input)
                     .setPositiveButton(R.string.ankiplus_save) { _, _ ->
@@ -905,12 +917,15 @@ open class DeckPicker :
                             streakPrefs.edit().putInt("goal", v.coerceAtMost(9999)).apply()
                             onStudiedTodayChanged(studiedToday)
                         }
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
+                    }.setNegativeButton(android.R.string.cancel, null)
                     .show()
                 true
             }
-            deckPickerBinding.quizButton.setOnClickListener { startActivity(android.content.Intent(this@DeckPicker, QuizActivity::class.java)) }
+            deckPickerBinding.quizButton.setOnClickListener {
+                startActivity(
+                    android.content.Intent(this@DeckPicker, QuizActivity::class.java),
+                )
+            }
             deckPickerBinding.startLearningButton.setOnClickListener { this@DeckPicker.openReviewer() }
         }
 
