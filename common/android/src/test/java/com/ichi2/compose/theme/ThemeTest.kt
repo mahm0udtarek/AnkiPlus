@@ -57,8 +57,8 @@ class ThemeTest {
     @Test
     fun `light theme bridges colorPrimary to scheme primary`() {
         val scheme = themed(DayTheme.LIGHT).toMaterial3ColorScheme()
-        val expected = ContextCompat.getColor(appContext, R.color.material_light_blue_500)
-        assertEquals(expected, scheme.primary.toArgb())
+        // AnkiPlus light theme brand colour
+        assertEquals(0xFF0A9AD8.toInt(), scheme.primary.toArgb())
     }
 
     @Test
@@ -118,8 +118,8 @@ class ThemeTest {
     fun `light theme bridges fabNormalColor to the fab container color`() {
         val context = themed(DayTheme.LIGHT)
         val colors = context.toAnkiDroidColors(context.toMaterial3ColorScheme())
-        val expected = ContextCompat.getColor(appContext, R.color.material_light_blue_700)
-        assertEquals(expected, colors.fabContainer.toArgb())
+        // AnkiPlus light theme accent
+        assertEquals(0xFF1FB866.toInt(), colors.fabContainer.toArgb())
     }
 
     @Test
@@ -142,7 +142,7 @@ class ThemeTest {
         val colors = context.toAnkiDroidColors(context.toMaterial3ColorScheme())
         assertEquals(0xFFC8E6C9.toInt(), colors.goodButton.toArgb())
         assertEquals(ContextCompat.getColor(appContext, R.color.material_green_900), colors.onGoodButton.toArgb())
-        assertEquals(ContextCompat.getColor(appContext, R.color.material_blue_700), colors.showAnswerButton.toArgb())
+        assertEquals(0xFF1FB866.toInt(), colors.showAnswerButton.toArgb())
     }
 
     @Test
