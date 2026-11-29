@@ -883,12 +883,14 @@ abstract class AbstractFlashcardViewer :
                 frame.getLocationOnScreen(loc)
                 swipeStartedInCard =
                     swipeDownX >= loc[0] && swipeDownX <= loc[0] + frame.width &&
-                        swipeDownY >= loc[1] && swipeDownY <= loc[1] + frame.height
+                    swipeDownY >= loc[1] && swipeDownY <= loc[1] + frame.height
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = ev.rawX - swipeDownX
                 val dy = ev.rawY - swipeDownY
-                if (!swipeDragging && swipeStartedInCard && Math.abs(dx) > 16f * resources.displayMetrics.density && Math.abs(dx) > Math.abs(dy) * 1.5f) {
+                if (!swipeDragging && swipeStartedInCard && Math.abs(dx) > 16f * resources.displayMetrics.density &&
+                    Math.abs(dx) > Math.abs(dy) * 1.5f
+                ) {
                     swipeDragging = true
                     val cancel = MotionEvent.obtain(ev)
                     cancel.action = MotionEvent.ACTION_CANCEL
@@ -910,8 +912,14 @@ abstract class AbstractFlashcardViewer :
                         swipeAnimating = true
                         val sign = if (dx < 0) -1f else 1f
                         val rating = if (dx < 0) Rating.AGAIN else Rating.GOOD
-                        frame.animate().translationX(sign * width * 1.2f).rotation(sign * 24f).alpha(0f).setDuration(380)
-                            .setInterpolator(android.view.animation.DecelerateInterpolator()).withEndAction {
+                        frame
+                            .animate()
+                            .translationX(sign * width * 1.2f)
+                            .rotation(sign * 24f)
+                            .alpha(0f)
+                            .setDuration(380)
+                            .setInterpolator(android.view.animation.DecelerateInterpolator())
+                            .withEndAction {
                                 if (isFinishing || isDestroyed) {
                                     swipeAnimating = false
                                     return@withEndAction
@@ -929,16 +937,31 @@ abstract class AbstractFlashcardViewer :
                                 frame.rotation = 0f
                                 frame.alpha = 0f
                                 setSwipeStamps(0f)
-                                frame.animate().alpha(1f).setStartDelay(150).setDuration(250).setInterpolator(null).withEndAction {
-                                    frame.animate().setStartDelay(0)
-                                    swipeAnimating = false
-                                }.start()
+                                frame
+                                    .animate()
+                                    .alpha(1f)
+                                    .setStartDelay(150)
+                                    .setDuration(250)
+                                    .setInterpolator(null)
+                                    .withEndAction {
+                                        frame.animate().setStartDelay(0)
+                                        swipeAnimating = false
+                                    }.start()
                             }.start()
-                        findViewById<View>(R.id.stamp_got_it)?.animate()?.translationX(sign * width * 1.2f)?.alpha(0f)?.setDuration(380)?.start()
-                        findViewById<View>(R.id.stamp_again)?.animate()?.translationX(sign * width * 1.2f)?.alpha(0f)?.setDuration(380)?.start()
+                        findViewById<View>(
+                            R.id.stamp_got_it,
+                        )?.animate()?.translationX(sign * width * 1.2f)?.alpha(0f)?.setDuration(380)?.start()
+                        findViewById<View>(
+                            R.id.stamp_again,
+                        )?.animate()?.translationX(sign * width * 1.2f)?.alpha(0f)?.setDuration(380)?.start()
                     } else {
-                        frame.animate().translationX(0f).rotation(0f).setDuration(220)
-                            .setInterpolator(android.view.animation.OvershootInterpolator()).start()
+                        frame
+                            .animate()
+                            .translationX(0f)
+                            .rotation(0f)
+                            .setDuration(220)
+                            .setInterpolator(android.view.animation.OvershootInterpolator())
+                            .start()
                         setSwipeStamps(0f)
                         if (ev.actionMasked == MotionEvent.ACTION_UP && Math.abs(dx) > width * 0.3f && !displayAnswer) {
                             executeCommand(ViewerCommand.SHOW_ANSWER)
