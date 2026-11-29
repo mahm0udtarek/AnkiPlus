@@ -119,7 +119,7 @@ class ThemeTest {
         val context = themed(DayTheme.LIGHT)
         val colors = context.toAnkiDroidColors(context.toMaterial3ColorScheme())
         // AnkiPlus light theme accent
-        assertEquals(0xFF1FB866.toInt(), colors.fabContainer.toArgb())
+        assertEquals(0xFF148043.toInt(), colors.fabContainer.toArgb())
     }
 
     @Test

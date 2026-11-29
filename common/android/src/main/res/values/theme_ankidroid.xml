@@ -142,7 +142,7 @@
         <item name="answerButtonRef">@drawable/footer_button</item>
         <item name="answerButtonRippleRef">@drawable/footer_button_ripple</item>
         <!-- FAB -->
-        <item name="fabNormalColor">#1FB866</item>
+        <item name="fabNormalColor">#148043</item>
         <item name="fabPressedColor">#169A52</item>
         <item name="overflowAndPopupMenuIconColor">@color/overflow_menu_icon_color</item>
         <!-- Dialog styles -->
