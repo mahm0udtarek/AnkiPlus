@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -34,9 +35,9 @@ class QuizActivity : AppCompatActivity() {
         val qw: Set<String> = emptySet(),
     )
 
-    private val accent = Color.parseColor("#0A9AD8")
-    private val good = Color.parseColor("#2E9E4F")
-    private val bad = Color.parseColor("#D64545")
+    private val accent = "#0A9AD8".toColorInt()
+    private val good = "#2E9E4F".toColorInt()
+    private val bad = "#D64545".toColorInt()
     private lateinit var root: LinearLayout
     private lateinit var title: TextView
     private lateinit var questionView: TextView

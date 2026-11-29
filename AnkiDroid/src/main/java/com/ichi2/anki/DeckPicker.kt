@@ -892,11 +892,10 @@ open class DeckPicker :
             val saved = AnkiPlusLogic.Streak(streakPrefs.getInt("streak", 0), streakPrefs.getLong("last_day", -1L))
             val streak = AnkiPlusLogic.updateStreak(saved, todayDay, studiedCount)
             if (streak != saved) {
-                streakPrefs
-                    .edit()
-                    .putLong("last_day", streak.lastDay)
-                    .putInt("streak", streak.days)
-                    .apply()
+                streakPrefs.edit {
+                    putLong("last_day", streak.lastDay)
+                    putInt("streak", streak.days)
+                }
             }
             val streakShown = AnkiPlusLogic.streakToShow(streak, todayDay)
             val goalCards = streakPrefs.getInt("goal", 20).coerceAtLeast(1)
@@ -914,7 +913,7 @@ open class DeckPicker :
                     .setPositiveButton(R.string.ankiplus_save) { _, _ ->
                         val v = AnkiPlusLogic.parseDigits(input.text.toString())
                         if (v != null && v > 0) {
-                            streakPrefs.edit().putInt("goal", v.coerceAtMost(9999)).apply()
+                            streakPrefs.edit { putInt("goal", v.coerceAtMost(9999)) }
                             onStudiedTodayChanged(studiedToday)
                         }
                     }.setNegativeButton(android.R.string.cancel, null)
