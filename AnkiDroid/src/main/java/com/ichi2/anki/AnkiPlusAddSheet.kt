@@ -171,8 +171,6 @@ internal fun DeckPicker.showAnkiPlusQuickAdd() {
     root.addView(save, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     root.addView(full)
     dialog.setContentView(root)
-    // keep the sheet above the keyboard
-    dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     dialog.show()
     front.requestFocus()
 }
