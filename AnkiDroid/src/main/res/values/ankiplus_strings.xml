@@ -25,4 +25,20 @@
     <string name="ankiplus_quiz_correct">Correct!</string>
     <string name="ankiplus_quiz_answer_was">Answer: %1$s</string>
     <string name="ankiplus_edit_goal_action">Edit daily goal</string>
+    <string name="ankiplus_add_title">Add</string>
+    <string name="ankiplus_add_button_description">Add a card, deck or import</string>
+    <string name="ankiplus_add_new_card">New card</string>
+    <string name="ankiplus_add_new_deck">New deck</string>
+    <string name="ankiplus_add_import">Import</string>
+    <string name="ankiplus_add_front">Front</string>
+    <string name="ankiplus_add_back">Back</string>
+    <string name="ankiplus_add_to_deck">Adding to: %1$s</string>
+    <string name="ankiplus_add_save">Add card</string>
+    <string name="ankiplus_add_full_editor">Open full editor</string>
+    <string name="ankiplus_add_front_required">Write something on the front first.</string>
+    <string name="ankiplus_add_failed">Could not add the card. Your text is still here. Try the full editor or another deck.</string>
+    <plurals name="ankiplus_add_added">
+        <item quantity="one">%1$d card added. Add another?</item>
+        <item quantity="other">%1$d cards added. Add another?</item>
+    </plurals>
 </resources>

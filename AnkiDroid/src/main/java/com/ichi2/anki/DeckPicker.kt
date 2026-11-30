@@ -931,6 +931,7 @@ open class DeckPicker :
                     android.content.Intent(this@DeckPicker, QuizActivity::class.java),
                 )
             }
+            deckPickerBinding.addSheetButton.setOnClickListener { showAnkiPlusAddSheet() }
             deckPickerBinding.startLearningButton.setOnClickListener { this@DeckPicker.openReviewer() }
         }
 

@@ -95,4 +95,12 @@ class AnkiPlusLogicTest {
         val far = AnkiPlusLogic.distractorScore(q, tags, 5, setOf("river"), emptySet(), 50, 0)
         assertTrue(close > far)
     }
+
+    @Test
+    fun `quickAddValid requires a non-blank front only`() {
+        assertTrue(AnkiPlusLogic.quickAddValid("capital of France"))
+        assertTrue(AnkiPlusLogic.quickAddValid("  عربي  "))
+        assertTrue(!AnkiPlusLogic.quickAddValid(""))
+        assertTrue(!AnkiPlusLogic.quickAddValid("   \n\t"))
+    }
 }

@@ -10,6 +10,9 @@ package com.ichi2.anki
 internal object AnkiPlusLogic {
     private const val DAY_MS = 86_400_000L
 
+    /** A quick-add note needs a non-blank front; the back may be empty. */
+    fun quickAddValid(front: String): Boolean = front.isNotBlank()
+
     /** Anki's default "next day starts at" hour. */
     private const val ROLLOVER_HOURS = 4L
 
