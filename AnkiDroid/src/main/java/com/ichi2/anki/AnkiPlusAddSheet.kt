@@ -48,6 +48,7 @@ internal fun DeckPicker.showAnkiPlusAddSheet() {
             ViewCompat.setAccessibilityHeading(this, true)
         },
     )
+
     fun row(
         @StringRes label: Int,
         @DrawableRes icon: Int,
@@ -111,6 +112,7 @@ internal fun DeckPicker.showAnkiPlusQuickAdd() {
             backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#0879BE"))
             setTextColor(android.graphics.Color.WHITE)
         }
+
     fun submit() {
         val f = front.text.toString()
         val b = back.text.toString()
@@ -177,7 +179,8 @@ internal fun DeckPicker.showAnkiPlusQuickAdd() {
 
 private fun DeckPicker.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-private fun DeckPicker.onSurfaceColor(): Int = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK)
+private fun DeckPicker.onSurfaceColor(): Int =
+    MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK)
 
 private fun DeckPicker.field(
     @StringRes hint: Int,
@@ -192,7 +195,7 @@ private fun DeckPicker.field(
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         inputType =
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
-                if (multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
+            if (multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
         if (!multiline) imeOptions = EditorInfo.IME_ACTION_NEXT
         layoutParams =
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
