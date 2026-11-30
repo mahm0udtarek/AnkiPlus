@@ -132,8 +132,15 @@
                 android:textColor="#FFFFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeMaxTextSize="16sp"
+                app:autoSizeStepGranularity="1sp"
                 app:backgroundTint="@null" />
 
             <com.google.android.material.button.MaterialButton
