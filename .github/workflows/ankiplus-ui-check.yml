@@ -73,7 +73,9 @@ jobs:
                       continue
                   x1, y1, x2, y2 = map(int, m.groups())
                   nodes.append(dict(text=n.get("text", ""), id=n.get("resource-id", ""), desc=n.get("content-desc", ""),
-                                    cls=n.get("class", ""), box=(x1, y1, x2, y2), clickable=n.get("clickable") == "true"))
+                                    cls=n.get("class", ""), box=(x1, y1, x2, y2), clickable=n.get("clickable") == "true",
+                                    enabled=n.get("enabled", "true") == "true", checked=n.get("checked", "false") == "true",
+                                    pkg=n.get("package", "")))
               return nodes
 
 
@@ -164,6 +166,27 @@ jobs:
                   if find(nodes, rid="start_learning_button"):
                       return
                   shot("onboarding_%02d" % i)
+                  # All-files permission gate: Continue stays disabled until the switch is on
+                  cont = find(nodes, rid="continue_button")
+                  if cont and not cont[0]["enabled"]:
+                      sw = find(nodes, rid="switch_widget")
+                      if sw:
+                          x, y = center(sw[0])
+                          sh("adb shell input tap %d %d" % (x, y))
+                          log("onboarding tap all-files switch")
+                          time.sleep(3)
+                          continue
+                  # System settings page opened by that switch: toggle on, then go back
+                  if any("settings" in n["pkg"] for n in nodes):
+                      sws = [n for n in nodes if "Switch" in n["cls"] or "switch" in n["id"].lower()]
+                      if sws and not sws[0]["checked"]:
+                          x, y = center(sws[0])
+                          sh("adb shell input tap %d %d" % (x, y))
+                          log("onboarding tap settings toggle")
+                          time.sleep(2)
+                      sh("adb shell input keyevent 4")
+                      time.sleep(2)
+                      continue
                   for label in ["Get started", "GET STARTED", "Continue", "Allow", "While using the app", "Skip", "OK", "Not now", "Don't allow", "Create", "Done", "Close", "Got it"]:
                       hit = find(nodes, text=label)
                       if hit:
@@ -369,6 +392,7 @@ jobs:
               cands = [l.split(":")[1].strip() for l in pk.splitlines() if "ankiplus" in l]
               PKG = cands[0]
               log("package " + PKG)
+              sh("adb shell appops set --uid %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
               W, H = size()
               log("screen %dx%d" % (W, H))
               sh("adb logcat -c")
