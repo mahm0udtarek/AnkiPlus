@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -109,7 +110,7 @@ internal fun DeckPicker.showAnkiPlusQuickAdd() {
             cornerRadius = dp(28)
             textSize = 16f
             // dark enough for white text (WCAG AA), in both light and dark themes
-            backgroundTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#0879BE"))
+            backgroundTintList = ColorStateList.valueOf("#0879BE".toColorInt())
             setTextColor(android.graphics.Color.WHITE)
         }
 
