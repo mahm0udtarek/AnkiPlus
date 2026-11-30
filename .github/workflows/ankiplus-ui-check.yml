@@ -1,0 +1,409 @@
+name: AnkiPlus emulator UI check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        run: ./gradlew :AnkiDroid:assembleFullDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx5g
+      - name: Write UI driver
+        run: |
+          cat > /tmp/ui_check.py <<'PYEOF'
+          import os, re, subprocess, sys, time, traceback
+          import xml.etree.ElementTree as ET
+
+          OUT = os.environ.get("UI_OUT", "ui-out")
+          os.makedirs(OUT, exist_ok=True)
+          LOG = []
+          PKG = None
+
+
+          def sh(cmd, check=False, timeout=60):
+              r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+              if check and r.returncode:
+                  raise RuntimeError(cmd + " -> " + r.stderr)
+              return r.stdout
+
+
+          def log(msg):
+              print(msg, flush=True)
+              LOG.append(msg)
+
+
+          def shot(name):
+              path = os.path.join(OUT, name + ".png")
+              with open(path, "wb") as f:
+                  f.write(subprocess.run("adb exec-out screencap -p", shell=True, capture_output=True).stdout)
+              log("shot " + name)
+
+
+          def dump(name=None):
+              for _ in range(3):
+                  sh("adb shell uiautomator dump /sdcard/ui.xml")
+                  xml = sh("adb shell cat /sdcard/ui.xml")
+                  if "<hierarchy" in xml:
+                      break
+                  time.sleep(1)
+              if name:
+                  with open(os.path.join(OUT, name + ".xml"), "w") as f:
+                      f.write(xml)
+              nodes = []
+              try:
+                  root = ET.fromstring(xml[xml.index("<?xml"):] if "<?xml" in xml else xml)
+              except Exception:
+                  return nodes
+              for n in root.iter("node"):
+                  m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+                  if not m:
+                      continue
+                  x1, y1, x2, y2 = map(int, m.groups())
+                  nodes.append(dict(text=n.get("text", ""), id=n.get("resource-id", ""), desc=n.get("content-desc", ""),
+                                    cls=n.get("class", ""), box=(x1, y1, x2, y2), clickable=n.get("clickable") == "true"))
+              return nodes
+
+
+          def find(nodes, text=None, rid=None, desc=None, cls=None):
+              out = []
+              for n in nodes:
+                  if text is not None and text.lower() not in n["text"].lower():
+                      continue
+                  if rid is not None and not n["id"].endswith(":id/" + rid):
+                      continue
+                  if desc is not None and desc.lower() not in n["desc"].lower():
+                      continue
+                  if cls is not None and cls not in n["cls"]:
+                      continue
+                  out.append(n)
+              return out
+
+
+          def center(n):
+              x1, y1, x2, y2 = n["box"]
+              return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+          def tap(text=None, rid=None, desc=None, cls=None, wait=1.5, required=True):
+              nodes = dump()
+              hits = find(nodes, text, rid, desc, cls)
+              if not hits:
+                  if required:
+                      raise RuntimeError("not found: %r %r %r" % (text, rid, desc))
+                  return False
+              x, y = center(hits[0])
+              sh("adb shell input tap %d %d" % (x, y))
+              log("tap %s -> (%d,%d)" % (text or rid or desc, x, y))
+              time.sleep(wait)
+              return True
+
+
+          def present(text=None, rid=None, desc=None, cls=None):
+              return bool(find(dump(), text, rid, desc, cls))
+
+
+          def wait_for(text=None, rid=None, desc=None, timeout=40):
+              end = time.time() + timeout
+              while time.time() < end:
+                  if present(text, rid, desc):
+                      return True
+                  time.sleep(1.5)
+              return False
+
+
+          def size():
+              out = sh("adb shell wm size")
+              m = re.search(r"(\d+)x(\d+)", out)
+              return int(m.group(1)), int(m.group(2))
+
+
+          def scenario(name):
+              def deco(fn):
+                  def run():
+                      log("=== " + name)
+                      try:
+                          fn()
+                          RESULTS.append((name, "ok", ""))
+                      except Exception as e:
+                          traceback.print_exc()
+                          RESULTS.append((name, "FAILED", str(e)[:200]))
+                          try:
+                              shot("fail_" + name.replace(" ", "_"))
+                              dump("fail_" + name.replace(" ", "_"))
+                          except Exception:
+                              pass
+                  return run
+              return deco
+
+
+          RESULTS = []
+          W, H = 1080, 2400
+
+
+          def launch():
+              sh("adb shell monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG)
+              time.sleep(4)
+
+
+          def onboarding():
+              for i in range(14):
+                  nodes = dump("onboarding_%02d" % i)
+                  if find(nodes, rid="start_learning_button"):
+                      return
+                  shot("onboarding_%02d" % i)
+                  for label in ["Get started", "GET STARTED", "Continue", "Allow", "While using the app", "Skip", "OK", "Not now", "Don't allow", "Create", "Done", "Close", "Got it"]:
+                      hit = find(nodes, text=label)
+                      if hit:
+                          x, y = center(hit[0])
+                          sh("adb shell input tap %d %d" % (x, y))
+                          log("onboarding tap " + label)
+                          break
+                  else:
+                      hit = find(nodes, desc="Navigate up")
+                      sh("adb shell input keyevent 4")
+                  time.sleep(3)
+
+
+          def add_card(front, back):
+              tap(rid="add_sheet_button")
+              time.sleep(1)
+              tap(text="New card")
+              time.sleep(2)
+              edits = sorted(find(dump(), cls="EditText"), key=lambda n: n["box"][1])
+              if len(edits) < 2:
+                  raise RuntimeError("quick add fields missing")
+              x, y = center(edits[0]); sh("adb shell input tap %d %d" % (x, y)); time.sleep(0.5)
+              sh("adb shell input text '%s'" % front.replace(" ", "%s")); time.sleep(0.5)
+              x, y = center(edits[1]); sh("adb shell input tap %d %d" % (x, y)); time.sleep(0.5)
+              sh("adb shell input text '%s'" % back.replace(" ", "%s")); time.sleep(1)
+
+
+          def home():
+              for _ in range(4):
+                  if present(rid="start_learning_button"):
+                      return
+                  sh("adb shell input keyevent 4")
+                  time.sleep(1.5)
+
+
+          @scenario("home light")
+          def s_home_light():
+              sh("adb shell cmd uimode night no")
+              launch()
+              onboarding()
+              time.sleep(2)
+              shot("01_home_light_empty")
+              dump("01_home_light_empty")
+
+
+          @scenario("add sheet")
+          def s_add_sheet():
+              tap(rid="add_sheet_button")
+              time.sleep(1.5)
+              shot("02_add_sheet")
+              dump("02_add_sheet")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+
+
+          @scenario("quick add")
+          def s_quick_add():
+              cards = [("Capital of France", "Paris"), ("Capital of Spain", "Madrid"), ("Capital of Italy", "Rome"),
+                       ("Capital of Egypt", "Cairo"), ("Capital of Japan", "Tokyo")]
+              for i, (f, b) in enumerate(cards):
+                  add_card(f, b)
+                  if i == 0:
+                      shot("03_quick_add_filled")
+                      dump("03_quick_add_filled")
+                  nodes = dump()
+                  if not find(nodes, text="Add card"):
+                      sh("adb shell input keyevent 4")  # hide the keyboard
+                      time.sleep(1)
+                  tap(text="Add card", wait=2)
+                  if i == 0:
+                      shot("04_quick_add_after_first")
+                      dump("04_quick_add_after_first")
+                  if not find(dump(), text="added"):
+                      log("WARN: no 'added' status after card %d" % i)
+              shot("05_quick_add_after_all")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell input keyevent 4")
+              time.sleep(2)
+              home()
+              time.sleep(3)
+              nodes = dump("06_home_with_cards")
+              shot("06_home_with_cards")
+              texts = " | ".join(n["text"] for n in nodes if n["text"])
+              log("home texts: " + texts[:400])
+              if not find(nodes, text="Default"):
+                  raise RuntimeError("deck Default not visible after adding cards")
+
+
+          @scenario("home dark")
+          def s_home_dark():
+              sh("adb shell cmd uimode night yes")
+              time.sleep(4)
+              if not present(rid="start_learning_button"):
+                  launch()
+                  home()
+              time.sleep(2)
+              shot("07_home_dark")
+              tap(rid="add_sheet_button")
+              time.sleep(1.5)
+              shot("08_add_sheet_dark")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell cmd uimode night no")
+              time.sleep(4)
+
+
+          @scenario("goal dialog")
+          def s_goal():
+              home()
+              nodes = dump()
+              card = find(nodes, rid="goal_header_card")
+              if not card:
+                  raise RuntimeError("goal card not found")
+              x, y = center(card[0])
+              sh("adb shell input swipe %d %d %d %d 1200" % (x, y, x, y))
+              time.sleep(2)
+              shot("09_goal_dialog")
+              dump("09_goal_dialog")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+
+
+          @scenario("review")
+          def s_review():
+              home()
+              tap(rid="start_learning_button", wait=4)
+              shot("10_review_front")
+              dump("10_review_front")
+              nodes = dump()
+              if not (find(nodes, text="Show answer") or find(nodes, desc="Show answer")):
+                  log("WARN: Show answer not found")
+              tap(text="Show answer", required=False, wait=2) or tap(desc="Show answer", required=False, wait=2)
+              shot("11_review_back")
+              dump("11_review_back")
+              # swipe right ("got it") and left ("again") on the card
+              sh("adb shell input swipe %d %d %d %d 300" % (int(W * 0.25), H // 2, int(W * 0.85), H // 2))
+              time.sleep(2.5)
+              shot("12_after_swipe_right")
+              tap(text="Show answer", required=False, wait=2) or tap(desc="Show answer", required=False, wait=2)
+              sh("adb shell input swipe %d %d %d %d 300" % (int(W * 0.75), H // 2, int(W * 0.15), H // 2))
+              time.sleep(2.5)
+              shot("13_after_swipe_left")
+              # answer a card with the buttons
+              tap(text="Show answer", required=False, wait=2) or tap(desc="Show answer", required=False, wait=2)
+              shot("14_review_back_2")
+              for label in ["Good", "Easy", "Hard", "Again"]:
+                  if tap(text=label, required=False, wait=2):
+                      break
+              shot("15_after_button_answer")
+              # dark review
+              sh("adb shell cmd uimode night yes")
+              time.sleep(4)
+              shot("16_review_dark")
+              sh("adb shell cmd uimode night no")
+              time.sleep(3)
+              home()
+
+
+          @scenario("quiz")
+          def s_quiz():
+              home()
+              tap(rid="quiz_button", wait=3)
+              shot("20_quiz_pick_deck")
+              dump("20_quiz_pick_deck")
+              nodes = dump()
+              for label in ["Default", "All decks", "All"]:
+                  if find(nodes, text=label):
+                      tap(text=label, wait=2)
+                      break
+              else:
+                  btn = find(nodes, cls="Button")
+                  if btn:
+                      x, y = center(btn[0]); sh("adb shell input tap %d %d" % (x, y)); time.sleep(2)
+              time.sleep(3)
+              shot("21_quiz_question")
+              dump("21_quiz_question")
+              nodes = dump()
+              buttons = [n for n in find(nodes, cls="Button") if n["text"] and n["text"].lower() not in ("close",)]
+              if buttons:
+                  x, y = center(buttons[0]); sh("adb shell input tap %d %d" % (x, y)); time.sleep(1.5)
+                  shot("22_quiz_result")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              home()
+
+
+          def scan_logcat():
+              log_text = sh("adb logcat -d -v time", timeout=120)
+              with open(os.path.join(OUT, "logcat.txt"), "w") as f:
+                  f.write(log_text)
+              bad = []
+              for line in log_text.splitlines():
+                  if "FATAL EXCEPTION" in line or "ANR in" in line or ("AndroidRuntime" in line and "Shutting down" in line):
+                      if PKG.split(".debug")[0].split("ankiplus")[0] in line or "ankiplus" in line or "FATAL" in line or "ANR" in line:
+                          bad.append(line)
+              return bad
+
+
+          def main():
+              global PKG, W, H
+              pk = sh("adb shell pm list packages")
+              cands = [l.split(":")[1].strip() for l in pk.splitlines() if "ankiplus" in l]
+              PKG = cands[0]
+              log("package " + PKG)
+              W, H = size()
+              log("screen %dx%d" % (W, H))
+              sh("adb logcat -c")
+              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz]:
+                  fn()
+              bad = scan_logcat()
+              lines = ["# AnkiPlus emulator UI check", ""]
+              for n, st, msg in RESULTS:
+                  lines.append("- %s: %s %s" % (n, st, msg))
+              lines.append("")
+              lines.append("crash/ANR lines in logcat: %d" % len(bad))
+              lines += ["    " + b[:200] for b in bad[:20]]
+              summary = "\n".join(lines)
+              with open(os.path.join(OUT, "summary.md"), "w") as f:
+                  f.write(summary + "\n\n```\n" + "\n".join(LOG) + "\n```\n")
+              print(summary)
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                      f.write(summary + "\n")
+
+
+          main()
+          PYEOF
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash -c "adb install -r -g AnkiDroid/build/outputs/apk/full/debug/*.apk && UI_OUT=$GITHUB_WORKSPACE/ui-out python3 /tmp/ui_check.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ankiplus-ui-check
+          path: ui-out
