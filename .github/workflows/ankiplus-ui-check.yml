@@ -420,6 +420,29 @@ jobs:
                   log("FAIL: imported quiz did not open")
               sh("adb shell input keyevent 4")
               time.sleep(1)
+              multi = "\n".join(["Q: Pick the primary colours", "A: Red", "B: Green", "C: Blue", "D: Pink", "Answer: A,C", ""])
+              with open("/tmp/ankiplus_multi_quiz.txt", "w") as f:
+                  f.write(multi)
+              log("push2: " + sh("adb push /tmp/ankiplus_multi_quiz.txt /data/local/tmp/m.txt 2>&1"))
+              log("copy2: " + sh("adb shell 'cp /data/local/tmp/m.txt %s/m.txt; chmod 644 %s/m.txt; restorecon %s/m.txt' 2>&1" % (dest, dest, dest)))
+              log("am start2: " + sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity -d file://%s/m.txt 2>&1" % (PKG, dest)))
+              time.sleep(4)
+              shot("27_multi_question")
+              if present(text="Choose 2"):
+                  log("PASS: multi-answer question shows Choose 2")
+              else:
+                  log("FAIL: multi-answer question did not show Choose 2")
+              tap(text="Red", required=False, wait=1)
+              tap(text="Green", required=False, wait=1)
+              shot("28_multi_selected")
+              tap(text="Check", required=False, wait=1.5)
+              shot("29_multi_result")
+              if present(text="(missed)") and present(text="Next"):
+                  log("PASS: multi-answer Check shows missed answer and Next")
+              else:
+                  log("FAIL: multi-answer Check result not shown")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
               home()
 
 
