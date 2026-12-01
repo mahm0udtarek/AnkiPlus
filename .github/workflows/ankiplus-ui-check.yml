@@ -320,6 +320,16 @@ jobs:
               shot("10_review_front")
               dump("10_review_front")
               nodes = dump()
+              # tap on the card itself must flip it (no button press)
+              sh("adb shell input tap %d %d" % (W // 2, int(H * 0.35)))
+              time.sleep(2)
+              shot("10b_after_card_tap")
+              after = dump("10b_after_card_tap")
+              if find(after, text="Good") or find(after, desc="Good") or find(after, text="Again"):
+                  log("PASS: tap on card flipped it")
+              else:
+                  log("FAIL: tap on card did not show answer buttons")
+              nodes = after
               if not (find(nodes, text="Show answer") or find(nodes, desc="Show answer")):
                   log("WARN: Show answer not found")
               tap(text="Show answer", required=False, wait=2) or tap(desc="Show answer", required=False, wait=2)
