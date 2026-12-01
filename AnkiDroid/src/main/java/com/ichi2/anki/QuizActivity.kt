@@ -200,7 +200,10 @@ class QuizActivity : AppCompatActivity() {
                 }
             when (result) {
                 is QuizImport.Result.Ok -> {
-                    imported = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers) }
+                    imported =
+                        result.items.map {
+                            Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers)
+                        }
                     startImported()
                 }
                 is QuizImport.Result.Error -> {
