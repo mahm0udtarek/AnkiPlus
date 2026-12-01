@@ -398,8 +398,13 @@ jobs:
               sample = "\n".join(["# sample", "Q: Capital of France?", "A: Berlin", "B: Paris", "C: Rome", "D: Madrid", "Answer: B", "", "Q: 2 + 2 = ?", "A: 3", "B: 4", "C: 5", "Answer: B", ""])
               with open("/tmp/ankiplus_sample_quiz.txt", "w") as f:
                   f.write(sample)
-              log("push: " + sh("adb push /tmp/ankiplus_sample_quiz.txt /sdcard/Download/ankiplus_sample_quiz.txt 2>&1"))
-              log("am start: " + sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity -d file:///sdcard/Download/ankiplus_sample_quiz.txt 2>&1" % PKG))
+              log("root: " + sh("adb root 2>&1"))
+              sh("adb wait-for-device")
+              time.sleep(3)
+              log("push: " + sh("adb push /tmp/ankiplus_sample_quiz.txt /data/local/tmp/q.txt 2>&1"))
+              dest = "/data/data/%s/files" % PKG
+              log("copy: " + sh("adb shell 'mkdir -p %s; cp /data/local/tmp/q.txt %s/q.txt; chmod 644 %s/q.txt; restorecon %s/q.txt; ls -l %s' 2>&1" % (dest, dest, dest, dest, dest)))
+              log("am start: " + sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity -d file://%s/q.txt 2>&1" % (PKG, dest)))
               time.sleep(4)
               shot("24_import_question_1")
               if tap(text="Berlin", required=False, wait=1.5):
