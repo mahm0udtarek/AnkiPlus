@@ -59,4 +59,68 @@ class QuizImportTest {
         assertTrue(QuizImport.parse("hello") is QuizImport.Result.Error)
         assertTrue(QuizImport.parse("") is QuizImport.Result.Error)
     }
+
+    @Test
+    fun `parses several correct answers`() {
+        val items =
+            ok(
+                """
+                Q: Primary colours?
+                A: Red
+                B: Green
+                C: Blue
+                D: Pink
+                Answer: A,C
+
+                Q: Next
+                A: x
+                B: y
+                C: z
+                Answer: c, a
+
+                Q: Numbers
+                A: x
+                B: y
+                C: z
+                Answer: 1;3
+
+                Q: Words
+                A: Paris
+                B: Rome
+                C: Oslo
+                Answer: Oslo, paris
+
+                Q: Spaces
+                A: x
+                B: y
+                C: z
+                Answer: A B
+                """.trimIndent(),
+            )
+        assertEquals(listOf(0, 2), items[0].answers)
+        assertEquals(listOf(0, 2), items[1].answers)
+        assertEquals(listOf(0, 2), items[2].answers)
+        assertEquals(listOf(0, 2), items[3].answers)
+        assertEquals(listOf(0, 1), items[4].answers)
+    }
+
+    @Test
+    fun `supports the Arabic comma and keeps a single answer single`() {
+        val items = ok("Q: س\nA: ا\nB: ب\nC: ج\nAnswer: A\u060CB\n\nQ: t\nA: x\nB: y\nAnswer: B")
+        assertEquals(listOf(0, 1), items[0].answers)
+        assertEquals(listOf(1), items[1].answers)
+        assertEquals(1, items[1].answerIndex)
+    }
+
+    @Test
+    fun `an answer text containing a comma is still one answer`() {
+        val items = ok("Q: q\nA: Paris, France\nB: Rome\nAnswer: Paris, France")
+        assertEquals(listOf(0), items[0].answers)
+    }
+
+    @Test
+    fun `rejects a multi answer with an unknown part`() {
+        assertTrue(QuizImport.parse("Q: q\nA: x\nB: y\nC: z\nAnswer: A,Z") is QuizImport.Result.Error)
+        assertTrue(QuizImport.parse("Q: q\nA: x\nB: y\nAnswer: A,D") is QuizImport.Result.Error)
+    }
 }
