@@ -910,7 +910,12 @@ abstract class AbstractFlashcardViewer :
                     !answerFieldIsFocused() && Math.abs(ev.rawX - swipeDownX) < tapSlop && Math.abs(ev.rawY - swipeDownY) < tapSlop &&
                     ev.eventTime - ev.downTime < 500
                 ) {
-                    val tapHit = try { webView?.hitTestResult?.type } catch (ex: Exception) { null }
+                    val tapHit =
+                        try {
+                            webView?.hitTestResult?.type
+                        } catch (ex: Exception) {
+                            null
+                        }
                     if (tapHit != HitTestResult.SRC_ANCHOR_TYPE && tapHit != HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
                         executeCommand(ViewerCommand.SHOW_ANSWER)
                     }
@@ -2273,7 +2278,12 @@ abstract class AbstractFlashcardViewer :
                 return true
             }
             if (!displayAnswer && !isSelecting && !answerFieldIsFocused()) {
-                val tapHit = try { webView?.hitTestResult?.type } catch (ex: Exception) { null }
+                val tapHit =
+                    try {
+                        webView?.hitTestResult?.type
+                    } catch (ex: Exception) {
+                        null
+                    }
                 if (tapHit != HitTestResult.SRC_ANCHOR_TYPE && tapHit != HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
                     executeCommand(ViewerCommand.SHOW_ANSWER)
                     return true
