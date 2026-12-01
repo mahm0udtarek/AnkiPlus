@@ -42,10 +42,10 @@ internal object QuizImport {
             val i = a[0].uppercaseChar() - 'A'
             return if (i < choices.size) i else null
         }
-        val n = a.toIntOrNull()
-        if (n != null) return if (n in 1..choices.size) n - 1 else null
         val i = choices.indexOfFirst { it.equals(a, ignoreCase = true) }
-        return if (i >= 0) i else null
+        if (i >= 0) return i
+        val n = a.toIntOrNull()
+        return if (n != null && n in 1..choices.size) n - 1 else null
     }
 
     fun parse(text: String): Result {
