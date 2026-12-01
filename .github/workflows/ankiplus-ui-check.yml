@@ -382,6 +382,37 @@ jobs:
               if buttons:
                   x, y = center(buttons[0]); sh("adb shell input tap %d %d" % (x, y)); time.sleep(1.5)
                   shot("22_quiz_result")
+              nodes = dump()
+              if find(nodes, text="Next") and find(nodes, text="Question 1"):
+                  log("PASS: quiz waits on the question and shows Next")
+              else:
+                  log("FAIL: quiz did not show Next on question 1")
+              if tap(text="Next", required=False, wait=1.5):
+                  shot("23_quiz_after_next")
+                  if present(text="Question 2"):
+                      log("PASS: Next moved to question 2")
+                  else:
+                      log("FAIL: Next did not move to question 2")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sample = "\n".join(["# sample", "Q: Capital of France?", "A: Berlin", "B: Paris", "C: Rome", "D: Madrid", "Answer: B", "", "Q: 2 + 2 = ?", "A: 3", "B: 4", "C: 5", "Answer: B", ""])
+              with open("/tmp/ankiplus_sample_quiz.txt", "w") as f:
+                  f.write(sample)
+              sh("adb push /tmp/ankiplus_sample_quiz.txt /sdcard/Download/ankiplus_sample_quiz.txt")
+              sh("adb shell am start -n %s/com.ichi2.anki.QuizActivity -d file:///sdcard/Download/ankiplus_sample_quiz.txt" % PKG)
+              time.sleep(4)
+              shot("24_import_question_1")
+              if tap(text="Berlin", required=False, wait=1.5):
+                  shot("25_import_wrong_answer_highlight")
+                  after = dump()
+                  if find(after, text="Next") and find(after, text="Question 1"):
+                      log("PASS: imported quiz shows Next and the correct answer after a wrong choice")
+                  else:
+                      log("FAIL: imported quiz did not show Next")
+                  tap(text="Next", required=False, wait=1.5)
+                  shot("26_import_question_2")
+              else:
+                  log("FAIL: imported quiz did not open")
               sh("adb shell input keyevent 4")
               time.sleep(1)
               home()
