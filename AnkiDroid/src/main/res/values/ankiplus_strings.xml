@@ -41,4 +41,10 @@
         <item quantity="one">%1$d card added. Add another?</item>
         <item quantity="other">%1$d cards added. Add another?</item>
     </plurals>
+    <string name="ankiplus_quiz_next">Next</string>
+    <string name="ankiplus_quiz_finish">Finish</string>
+    <string name="ankiplus_quiz_import">Import quiz file</string>
+    <string name="ankiplus_quiz_import_failed">Could not import this file</string>
+    <string name="ankiplus_quiz_read_failed">Could not read the file.</string>
 </resources>
+
