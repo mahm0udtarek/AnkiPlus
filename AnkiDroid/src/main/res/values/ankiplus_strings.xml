@@ -46,5 +46,8 @@
     <string name="ankiplus_quiz_import">Import quiz file</string>
     <string name="ankiplus_quiz_import_failed">Could not import this file</string>
     <string name="ankiplus_quiz_read_failed">Could not read the file.</string>
+    <string name="ankiplus_quiz_check">Check</string>
+    <string name="ankiplus_quiz_choose_n">Choose %1$d answers</string>
+    <string name="ankiplus_quiz_missed">%1$s (missed)</string>
 </resources>
 
