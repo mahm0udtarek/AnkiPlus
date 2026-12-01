@@ -37,6 +37,7 @@ class QuizActivity : AppCompatActivity() {
         val tags: Set<String> = emptySet(),
         val qw: Set<String> = emptySet(),
         val choices: List<String> = emptyList(),
+        val correctIdx: List<Int> = emptyList(),
     )
 
     // Fills carry white text, so they use darker shades (WCAG AA 4.5:1 against white).
@@ -65,6 +66,8 @@ class QuizActivity : AppCompatActivity() {
     private var loadJob: Job? = null
     private var distMap: Map<Q, List<String>> = emptyMap()
     private lateinit var nextButton: MaterialButton
+    private lateinit var checkButton: MaterialButton
+    private var onCheck: (() -> Unit)? = null
     private lateinit var scroller: ScrollView
     private var imported: List<Q> = emptyList()
     private val pickFile =
@@ -131,6 +134,11 @@ class QuizActivity : AppCompatActivity() {
                 visibility = View.GONE
                 (layoutParams as LinearLayout.LayoutParams).topMargin = dp(16)
             }
+        checkButton =
+            button(getString(R.string.ankiplus_quiz_check), true) { onCheck?.invoke() }.apply {
+                visibility = View.GONE
+                (layoutParams as LinearLayout.LayoutParams).topMargin = dp(16)
+            }
         root =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -139,6 +147,7 @@ class QuizActivity : AppCompatActivity() {
                 addView(questionCard)
                 addView(optionsBox)
                 addView(resultView)
+                addView(checkButton)
                 addView(nextButton)
             }
         scroller =
@@ -191,7 +200,7 @@ class QuizActivity : AppCompatActivity() {
                 }
             when (result) {
                 is QuizImport.Result.Ok -> {
-                    imported = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices) }
+                    imported = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers) }
                     startImported()
                 }
                 is QuizImport.Result.Error -> {
@@ -320,6 +329,8 @@ class QuizActivity : AppCompatActivity() {
     private fun show() {
         optionsBox.removeAllViews()
         nextButton.visibility = View.GONE
+        checkButton.visibility = View.GONE
+        onCheck = null
         scroller.scrollTo(0, 0)
         if (index >= order.size) {
             title.setText(R.string.ankiplus_quiz_finished)
@@ -338,6 +349,10 @@ class QuizActivity : AppCompatActivity() {
         title.text = getString(R.string.ankiplus_quiz_question_n_of_m, index + 1, order.size)
         questionView.text = q.question
         resultView.text = ""
+        if (q.correctIdx.size > 1) {
+            showMulti(q)
+            return
+        }
         val options = if (q.choices.isNotEmpty()) q.choices else ((distMap[q] ?: emptyList()) + q.answer).shuffled()
         options.forEach { opt ->
             val b = button(opt, false) { }
@@ -362,6 +377,73 @@ class QuizActivity : AppCompatActivity() {
                 scroller.post { scroller.fullScroll(View.FOCUS_DOWN) }
             }
             optionsBox.addView(b)
+        }
+    }
+
+    private fun showMulti(q: Q) {
+        val correct = q.correctIdx.toSet()
+        val selected = HashSet<Int>()
+        resultView.text = getString(R.string.ankiplus_quiz_choose_n, correct.size)
+        resultView.setTextColor(accentText)
+        val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
+        val cardFill =
+            androidx.core.content.ContextCompat
+                .getColor(this, R.color.ankiplus_card)
+        q.choices.forEachIndexed { i, opt ->
+            val b = button(opt, false) { }
+            b.setOnClickListener {
+                if (!selected.add(i)) selected.remove(i)
+                val on = i in selected
+                b.text = if (on) "\u2713 $opt" else opt
+                b.backgroundTintList = ColorStateList.valueOf(if (on) accent else cardFill)
+                b.setTextColor(if (on) Color.WHITE else onSurface)
+                checkButton.isEnabled = selected.isNotEmpty()
+            }
+            optionsBox.addView(b)
+        }
+        checkButton.isEnabled = false
+        checkButton.visibility = View.VISIBLE
+        onCheck = {
+            val exact = selected == correct
+            if (exact) score++
+            resultView.text =
+                if (exact) {
+                    getString(R.string.ankiplus_quiz_correct)
+                } else {
+                    getString(R.string.ankiplus_quiz_answer_was, correct.sorted().joinToString(", ") { q.choices[it] })
+                }
+            resultView.setTextColor(if (exact) goodText else bad)
+            for (i in 0 until optionsBox.childCount) {
+                val v = optionsBox.getChildAt(i) as MaterialButton
+                v.isEnabled = false
+                val isCorrect = i in correct
+                val isPicked = i in selected
+                v.text = if (isCorrect && !isPicked) getString(R.string.ankiplus_quiz_missed, q.choices[i]) else q.choices[i]
+                when {
+                    isCorrect && isPicked -> {
+                        v.backgroundTintList = ColorStateList.valueOf(good)
+                        v.setTextColor(Color.WHITE)
+                    }
+                    isPicked -> {
+                        v.backgroundTintList = ColorStateList.valueOf(bad)
+                        v.setTextColor(Color.WHITE)
+                    }
+                    isCorrect -> {
+                        v.backgroundTintList = ColorStateList.valueOf(cardFill)
+                        v.strokeColor = ColorStateList.valueOf(good)
+                        v.strokeWidth = dp(5)
+                        v.setTextColor(goodText)
+                    }
+                    else -> {
+                        v.backgroundTintList = ColorStateList.valueOf(cardFill)
+                        v.setTextColor(onSurface)
+                    }
+                }
+            }
+            checkButton.visibility = View.GONE
+            nextButton.setText(if (index + 1 >= order.size) R.string.ankiplus_quiz_finish else R.string.ankiplus_quiz_next)
+            nextButton.visibility = View.VISIBLE
+            scroller.post { scroller.fullScroll(View.FOCUS_DOWN) }
         }
     }
 
