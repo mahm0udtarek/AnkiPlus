@@ -120,7 +120,7 @@ class QuizImportTest {
 
     @Test
     fun `rejects a multi answer with an unknown part`() {
-        assertTrue(QuizImport.parse("Q: q\nA: x\nB: y\nC: z\nAnswer: A,Z") is QuizImport.Result.Error)
+        assertTrue(QuizImport.parse("Q: q\nA: x\nB: y\nC: w\nAnswer: A,Z") is QuizImport.Result.Error)
         assertTrue(QuizImport.parse("Q: q\nA: x\nB: y\nAnswer: A,D") is QuizImport.Result.Error)
     }
 }
