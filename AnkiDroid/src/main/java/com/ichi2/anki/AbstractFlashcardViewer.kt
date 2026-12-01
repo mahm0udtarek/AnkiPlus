@@ -2262,6 +2262,13 @@ abstract class AbstractFlashcardViewer :
             if (onSingleTap()) {
                 return true
             }
+            if (!displayAnswer && !isSelecting && !answerFieldIsFocused()) {
+                val tapHit = try { webView?.hitTestResult?.type } catch (ex: Exception) { null }
+                if (tapHit != HitTestResult.SRC_ANCHOR_TYPE && tapHit != HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
+                    executeCommand(ViewerCommand.SHOW_ANSWER)
+                    return true
+                }
+            }
             executeTouchCommand(e)
             return false
         }
