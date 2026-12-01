@@ -438,8 +438,8 @@ jobs:
               shot("28_multi_selected")
               tap(text="Check", required=False, wait=1.5)
               shot("29_multi_result")
-              if present(text="(missed)") and present(text="Next"):
-                  log("PASS: multi-answer Check shows missed answer and Next")
+              if present(text="(missed)") and present(text="Finish"):
+                  log("PASS: multi-answer Check shows missed answer and Finish")
               else:
                   log("FAIL: multi-answer Check result not shown")
               sh("adb shell input keyevent 4")
