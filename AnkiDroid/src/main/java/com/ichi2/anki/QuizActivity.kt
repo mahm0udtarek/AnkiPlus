@@ -6,6 +6,7 @@ package com.ichi2.anki
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.text.Html
 import android.view.Gravity
@@ -13,6 +14,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.lifecycleScope
@@ -33,6 +35,7 @@ class QuizActivity : AppCompatActivity() {
         val parent: String = "",
         val tags: Set<String> = emptySet(),
         val qw: Set<String> = emptySet(),
+        val choices: List<String> = emptyList(),
     )
 
     // Fills carry white text, so they use darker shades (WCAG AA 4.5:1 against white).
@@ -60,6 +63,13 @@ class QuizActivity : AppCompatActivity() {
     private var query = ""
     private var loadJob: Job? = null
     private var distMap: Map<Q, List<String>> = emptyMap()
+    private lateinit var nextButton: MaterialButton
+    private lateinit var scroller: ScrollView
+    private var imported: List<Q> = emptyList()
+    private val pickFile =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) importFrom(uri)
+        }
 
     private fun plain(html: String): String = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().trim()
 
@@ -112,6 +122,14 @@ class QuizActivity : AppCompatActivity() {
                 setPadding(0, dp(16), 0, 0)
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
+        nextButton =
+            button(getString(R.string.ankiplus_quiz_next), true) {
+                index++
+                show()
+            }.apply {
+                visibility = View.GONE
+                (layoutParams as LinearLayout.LayoutParams).topMargin = dp(16)
+            }
         root =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -120,8 +138,9 @@ class QuizActivity : AppCompatActivity() {
                 addView(questionCard)
                 addView(optionsBox)
                 addView(resultView)
+                addView(nextButton)
             }
-        setContentView(
+        scroller =
             ScrollView(this).apply {
                 fitsSystemWindows = true
                 setBackgroundColor(
@@ -129,9 +148,10 @@ class QuizActivity : AppCompatActivity() {
                         .getColor(this@QuizActivity, R.color.ankiplus_bg),
                 )
                 addView(root)
-            },
-        )
-        chooseDeck()
+            }
+        setContentView(scroller)
+        val uri = intent?.data
+        if (uri != null) importFrom(uri) else chooseDeck()
     }
 
     private fun chooseDeck() {
@@ -143,14 +163,58 @@ class QuizActivity : AppCompatActivity() {
             val decks = withCol { decks.allNamesAndIds(skipEmptyDefault = true, includeFiltered = false) }
             optionsBox.removeAllViews()
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_all_decks), true) { start("") })
+            optionsBox.addView(button(getString(R.string.ankiplus_quiz_import), false) { pickFile.launch(arrayOf("*/*")) })
             decks.forEach { d ->
                 optionsBox.addView(button(d.name, false) { start("deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\"") })
             }
         }
     }
 
+    private fun importFrom(uri: Uri) {
+        title.setText(R.string.ankiplus_quiz_loading)
+        optionsBox.removeAllViews()
+        lifecycleScope.launch {
+            val text =
+                withContext(Dispatchers.IO) {
+                    try {
+                        contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+            val result =
+                if (text == null) {
+                    QuizImport.Result.Error(getString(R.string.ankiplus_quiz_read_failed))
+                } else {
+                    QuizImport.parse(text)
+                }
+            when (result) {
+                is QuizImport.Result.Ok -> {
+                    imported = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices) }
+                    startImported()
+                }
+                is QuizImport.Result.Error -> {
+                    title.setText(R.string.ankiplus_quiz)
+                    questionView.setText(R.string.ankiplus_quiz_import_failed)
+                    resultView.text = result.message
+                    resultView.setTextColor(bad)
+                    optionsBox.removeAllViews()
+                    optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
+                }
+            }
+        }
+    }
+
+    private fun startImported() {
+        index = 0
+        score = 0
+        order = imported
+        show()
+    }
+
     private fun start(deckQuery: String) {
         query = deckQuery
+        imported = emptyList()
         index = 0
         score = 0
         title.setText(R.string.ankiplus_quiz_loading)
@@ -254,11 +318,17 @@ class QuizActivity : AppCompatActivity() {
 
     private fun show() {
         optionsBox.removeAllViews()
+        nextButton.visibility = View.GONE
+        scroller.scrollTo(0, 0)
         if (index >= order.size) {
             title.setText(R.string.ankiplus_quiz_finished)
             questionView.text = getString(R.string.ankiplus_quiz_score, score, order.size)
             resultView.text = ""
-            optionsBox.addView(button(getString(R.string.ankiplus_quiz_play_again), true) { start(query) })
+            optionsBox.addView(
+                button(getString(R.string.ankiplus_quiz_play_again), true) {
+                    if (imported.isNotEmpty()) startImported() else start(query)
+                },
+            )
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_deck_button), false) { chooseDeck() })
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_close), false) { finish() })
             return
@@ -267,7 +337,7 @@ class QuizActivity : AppCompatActivity() {
         title.text = getString(R.string.ankiplus_quiz_question_n_of_m, index + 1, order.size)
         questionView.text = q.question
         resultView.text = ""
-        val options = ((distMap[q] ?: emptyList()) + q.answer).shuffled()
+        val options = if (q.choices.isNotEmpty()) q.choices else ((distMap[q] ?: emptyList()) + q.answer).shuffled()
         options.forEach { opt ->
             val b = button(opt, false) { }
             b.setOnClickListener {
@@ -285,11 +355,10 @@ class QuizActivity : AppCompatActivity() {
                         v.setTextColor(Color.WHITE)
                     }
                 }
-                b.postDelayed({
-                    if (isFinishing || isDestroyed) return@postDelayed
-                    index++
-                    show()
-                }, 1100)
+                val last = index + 1 >= order.size
+                nextButton.setText(if (last) R.string.ankiplus_quiz_finish else R.string.ankiplus_quiz_next)
+                nextButton.visibility = View.VISIBLE
+                scroller.post { scroller.fullScroll(View.FOCUS_DOWN) }
             }
             optionsBox.addView(b)
         }
@@ -331,3 +400,4 @@ class QuizActivity : AppCompatActivity() {
         }
     }
 }
+
