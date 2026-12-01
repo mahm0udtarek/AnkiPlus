@@ -22,6 +22,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.CollectionManager.withCol
+import com.ichi2.utils.openInputStreamSafe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -177,7 +178,7 @@ class QuizActivity : AppCompatActivity() {
             val text =
                 withContext(Dispatchers.IO) {
                     try {
-                        contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        contentResolver.openInputStreamSafe(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     } catch (e: Exception) {
                         null
                     }
