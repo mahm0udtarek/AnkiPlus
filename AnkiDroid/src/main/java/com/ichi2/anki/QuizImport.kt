@@ -10,14 +10,17 @@
 //   Answer: B
 //
 // Questions are separated by a blank line. Choices are A to F. The answer is a letter, a number, or the choice text.
+// More than one correct answer: "Answer: A,C" (letters, numbers or choice texts, separated by commas).
 package com.ichi2.anki
 
 internal object QuizImport {
     data class Item(
         val question: String,
         val choices: List<String>,
-        val answerIndex: Int,
-    )
+        val answers: List<Int>,
+    ) {
+        val answerIndex: Int get() = answers.first()
+    }
 
     sealed class Result {
         data class Ok(
@@ -48,6 +51,19 @@ internal object QuizImport {
         return if (n != null && n in 1..choices.size) n - 1 else null
     }
 
+    private fun resolveAll(
+        answer: String,
+        choices: List<String>,
+    ): List<Int>? {
+        resolve(answer, choices)?.let { return listOf(it) }
+        val parts = answer.split(',', ';', '\u060C', '+', '&').map { it.trim() }.filter { it.isNotEmpty() }
+        val tokens = if (parts.size > 1) parts else answer.trim().split(Regex("\\s+"))
+        if (tokens.size < 2) return null
+        val found = ArrayList<Int>()
+        for (t in tokens) found.add(resolve(t, choices) ?: return null)
+        return found.distinct().sorted()
+    }
+
     fun parse(text: String): Result {
         val items = ArrayList<Item>()
         var question: String? = null
@@ -59,7 +75,7 @@ internal object QuizImport {
             val q = question ?: return null
             if (choices.size < 2) return "The question at line $questionAt needs at least 2 choices."
             val a = answer ?: return "The question at line $questionAt has no Answer line."
-            val idx = resolve(a, choices) ?: return "The answer \"$a\" (line $questionAt) is not one of the choices."
+            val idx = resolveAll(a, choices) ?: return "The answer \"$a\" (line $questionAt) is not one of the choices."
             items.add(Item(q, choices.toList(), idx))
             question = null
             answer = null
