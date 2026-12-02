@@ -58,7 +58,6 @@
     <string name="ankiplus_quiz_rename">Rename</string>
     <string name="ankiplus_quiz_delete">Delete</string>
     <string name="ankiplus_quiz_delete_confirm">Delete \"%1$s\"?</string>
-    <string name="ankiplus_quiz_default_name">Quiz</string>
     <string name="ankiplus_quiz_missed_list">Questions you missed:</string>
 </resources>
 
