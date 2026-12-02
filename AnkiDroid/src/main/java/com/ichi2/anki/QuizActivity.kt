@@ -7,6 +7,7 @@ package com.ichi2.anki
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.text.Html
 import android.view.Gravity
@@ -15,6 +16,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.lifecycleScope
@@ -70,6 +73,8 @@ class QuizActivity : AppCompatActivity() {
     private var onCheck: (() -> Unit)? = null
     private lateinit var scroller: ScrollView
     private var imported: List<Q> = emptyList()
+    private var savedId: String? = null
+    private val store by lazy { QuizStore(java.io.File(filesDir, "quizzes")) }
     private val pickFile =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importFrom(uri)
@@ -174,10 +179,124 @@ class QuizActivity : AppCompatActivity() {
             optionsBox.removeAllViews()
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_all_decks), true) { start("") })
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_import), false) { pickFile.launch(arrayOf("*/*")) })
+            addSavedQuizzes()
             decks.forEach { d ->
                 optionsBox.addView(button(d.name, false) { start("deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\"") })
             }
         }
+    }
+
+    private fun addSavedQuizzes() {
+        val saved = store.list()
+        if (saved.isEmpty()) return
+        optionsBox.addView(
+            TextView(this).apply {
+                setText(R.string.ankiplus_quiz_saved)
+                textSize = 14f
+                setTextColor(accentText)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(8), 0, dp(8))
+                androidx.core.view.ViewCompat
+                    .setAccessibilityHeading(this, true)
+            },
+        )
+        saved.forEach { m ->
+            val status =
+                when {
+                    m.inProgress -> getString(R.string.ankiplus_quiz_status_progress, m.answered, m.total)
+                    m.history.isNotEmpty() -> m.history.last().let { getString(R.string.ankiplus_quiz_status_last, it.score, it.total) }
+                    else -> getString(R.string.ankiplus_quiz_status_new, m.total)
+                }
+            optionsBox.addView(button("${m.name}\n$status", false) { openSaved(m.id) })
+        }
+    }
+
+    private fun openSaved(id: String) {
+        val m = store.meta(id) ?: return chooseDeck()
+        val text = store.loadText(id)
+        val result = if (text == null) null else QuizImport.parse(text)
+        if (result !is QuizImport.Result.Ok) {
+            android.widget.Toast.makeText(this, R.string.ankiplus_quiz_read_failed, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val items = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers) }
+        val labels = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+        if (m.inProgress && m.answered < items.size) {
+            labels.add(getString(R.string.ankiplus_quiz_resume, m.answered + 1))
+            actions.add { playSaved(id, items, m.answered) }
+        }
+        labels.add(getString(R.string.ankiplus_quiz_start_over))
+        actions.add {
+            store.reset(id)
+            playSaved(id, items, 0)
+        }
+        labels.add(getString(R.string.ankiplus_quiz_rename))
+        actions.add { askRename(id, m.name) }
+        labels.add(getString(R.string.ankiplus_quiz_delete))
+        actions.add { askDelete(id, m.name) }
+        AlertDialog
+            .Builder(this)
+            .setTitle(m.name)
+            .setItems(labels.toTypedArray()) { _, which -> actions[which]() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun askRename(
+        id: String,
+        current: String,
+    ) {
+        val input = EditText(this).apply { setText(current) }
+        AlertDialog
+            .Builder(this)
+            .setTitle(R.string.ankiplus_quiz_rename)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                store.rename(id, input.text.toString())
+                chooseDeck()
+            }.setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun askDelete(
+        id: String,
+        name: String,
+    ) {
+        AlertDialog
+            .Builder(this)
+            .setTitle(getString(R.string.ankiplus_quiz_delete_confirm, name))
+            .setPositiveButton(R.string.ankiplus_quiz_delete) { _, _ ->
+                store.delete(id)
+                chooseDeck()
+            }.setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun playSaved(
+        id: String,
+        items: List<Q>,
+        from: Int,
+    ) {
+        savedId = id
+        imported = items
+        order = items
+        index = from
+        score = store.meta(id)?.score ?: 0
+        show()
+    }
+
+    private fun displayName(uri: Uri): String {
+        val fromProvider =
+            try {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                }
+            } catch (e: Exception) {
+                null
+            }
+        val raw = fromProvider ?: uri.lastPathSegment?.substringAfterLast('/') ?: ""
+        return raw.substringBeforeLast('.', raw).trim().ifEmpty { getString(R.string.ankiplus_quiz_default_name) }
     }
 
     private fun importFrom(uri: Uri) {
@@ -200,11 +319,12 @@ class QuizActivity : AppCompatActivity() {
                 }
             when (result) {
                 is QuizImport.Result.Ok -> {
-                    imported =
+                    val items =
                         result.items.map {
                             Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers)
                         }
-                    startImported()
+                    val id = store.save(displayName(uri), text ?: "", items.size)
+                    playSaved(id, items, 0)
                 }
                 is QuizImport.Result.Error -> {
                     title.setText(R.string.ankiplus_quiz)
@@ -219,6 +339,7 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun startImported() {
+        savedId?.let { store.reset(it) }
         index = 0
         score = 0
         order = imported
@@ -228,6 +349,7 @@ class QuizActivity : AppCompatActivity() {
     private fun start(deckQuery: String) {
         query = deckQuery
         imported = emptyList()
+        savedId = null
         index = 0
         score = 0
         title.setText(R.string.ankiplus_quiz_loading)
@@ -339,6 +461,14 @@ class QuizActivity : AppCompatActivity() {
             title.setText(R.string.ankiplus_quiz_finished)
             questionView.text = getString(R.string.ankiplus_quiz_score, score, order.size)
             resultView.text = ""
+            savedId?.let { id ->
+                val wrong = store.meta(id)?.wrongIndexes.orEmpty()
+                if (wrong.isNotEmpty()) {
+                    val lines = wrong.map { "${it + 1}. ${order.getOrNull(it)?.question.orEmpty()}" }
+                    resultView.text = (listOf(getString(R.string.ankiplus_quiz_missed_list)) + lines).joinToString("\n")
+                    resultView.setTextColor(bad)
+                }
+            }
             optionsBox.addView(
                 button(getString(R.string.ankiplus_quiz_play_again), true) {
                     if (imported.isNotEmpty()) startImported() else start(query)
@@ -362,6 +492,7 @@ class QuizActivity : AppCompatActivity() {
             b.setOnClickListener {
                 val ok = opt == q.answer
                 if (ok) score++
+                savedId?.let { store.recordAnswer(it, index, ok) }
                 resultView.text =
                     if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_answer_was, q.answer)
                 resultView.setTextColor(if (ok) goodText else bad)
@@ -409,6 +540,7 @@ class QuizActivity : AppCompatActivity() {
         onCheck = {
             val exact = selected == correct
             if (exact) score++
+            savedId?.let { store.recordAnswer(it, index, exact) }
             resultView.text =
                 if (exact) {
                     getString(R.string.ankiplus_quiz_correct)
