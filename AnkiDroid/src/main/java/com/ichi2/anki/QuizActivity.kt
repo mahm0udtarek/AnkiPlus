@@ -7,16 +7,17 @@ package com.ichi2.anki
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.Html
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
@@ -216,7 +217,7 @@ class QuizActivity : AppCompatActivity() {
         val text = store.loadText(id)
         val result = if (text == null) null else QuizImport.parse(text)
         if (result !is QuizImport.Result.Ok) {
-            android.widget.Toast.makeText(this, R.string.ankiplus_quiz_read_failed, android.widget.Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.ankiplus_quiz_read_failed, Toast.LENGTH_LONG).show()
             return
         }
         val items = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers) }
