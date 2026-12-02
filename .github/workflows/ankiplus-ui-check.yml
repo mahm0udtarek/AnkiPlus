@@ -474,8 +474,12 @@ jobs:
           @scenario("ankiweb login with a fake account")
           def s_sync():
               home()
-              log("am start account: " + sh("adb shell am start -W -n %s/com.ichi2.anki.account.AccountActivity 2>&1" % PKG))
+              log("am start account: " + sh("adb shell am start -W -n %s/com.ichi2.anki.preferences.PreferencesActivity 2>&1" % PKG))
               time.sleep(4)
+              shot("33a_settings")
+              tap(text="Sync", required=False, wait=2)
+              shot("33b_settings_sync")
+              tap(text="AnkiWeb", required=False, wait=3)
               shot("33_ankiweb_login_screen")
               if tap(rid="username", required=False, wait=1):
                   sh("adb shell input text nobody.ankiplus.test@example.com")
