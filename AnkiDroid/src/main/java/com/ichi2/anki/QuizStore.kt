@@ -42,10 +42,10 @@ class QuizStore(
     private fun write(m: Meta) {
         dir.mkdirs()
         val sb = StringBuilder()
-        sb.append("name=").append(clean(m.name)).append('\n')
-        sb.append("total=").append(m.total).append('\n')
-        sb.append("results=").append(m.results).append('\n')
-        m.history.forEach { sb.append("run=").append(it.time).append(',').append(it.score).append(',').append(it.total).append('\n') }
+        sb.append("name=${clean(m.name)}\n")
+        sb.append("total=${m.total}\n")
+        sb.append("results=${m.results}\n")
+        m.history.forEach { sb.append("run=${it.time},${it.score},${it.total}\n") }
         metaFile(m.id).writeText(sb.toString(), Charsets.UTF_8)
     }
 
