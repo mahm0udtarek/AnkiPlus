@@ -16,7 +16,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -217,7 +216,11 @@ class QuizActivity : AppCompatActivity() {
         val text = store.loadText(id)
         val result = if (text == null) null else QuizImport.parse(text)
         if (result !is QuizImport.Result.Ok) {
-            Toast.makeText(this, R.string.ankiplus_quiz_read_failed, Toast.LENGTH_LONG).show()
+            AlertDialog
+                .Builder(this)
+                .setMessage(R.string.ankiplus_quiz_read_failed)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
             return
         }
         val items = result.items.map { Q(it.question, it.choices[it.answerIndex], choices = it.choices, correctIdx = it.answers) }
@@ -297,7 +300,7 @@ class QuizActivity : AppCompatActivity() {
                 null
             }
         val raw = fromProvider ?: uri.lastPathSegment?.substringAfterLast('/') ?: ""
-        return raw.substringBeforeLast('.', raw).trim().ifEmpty { getString(R.string.ankiplus_quiz_default_name) }
+        return raw.substringBeforeLast('.', raw).trim().ifEmpty { getString(R.string.ankiplus_quiz) }
     }
 
     private fun importFrom(uri: Uri) {
