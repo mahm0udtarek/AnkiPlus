@@ -5,6 +5,7 @@
 // This never touches the Anki collection.
 package com.ichi2.anki
 
+import com.ichi2.anki.common.time.TimeManager
 import java.io.File
 
 class QuizStore(
@@ -102,7 +103,7 @@ class QuizStore(
     ): String {
         dir.mkdirs()
         var id: String
-        var n = java.util.Date().time
+        var n = TimeManager.time.intTimeMS()
         do {
             id = "q$n"
             n++
@@ -119,7 +120,7 @@ class QuizStore(
         id: String,
         index: Int,
         correct: Boolean,
-        now: Long = java.util.Date().time,
+        now: Long = TimeManager.time.intTimeMS(),
     ) {
         val m = meta(id) ?: return
         if (index < 0 || index >= m.total || index > m.results.length) return
