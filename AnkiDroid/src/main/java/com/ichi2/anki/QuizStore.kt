@@ -102,7 +102,7 @@ class QuizStore(
     ): String {
         dir.mkdirs()
         var id: String
-        var n = System.currentTimeMillis()
+        var n = java.util.Date().time
         do {
             id = "q$n"
             n++
@@ -119,7 +119,7 @@ class QuizStore(
         id: String,
         index: Int,
         correct: Boolean,
-        now: Long = System.currentTimeMillis(),
+        now: Long = java.util.Date().time,
     ) {
         val m = meta(id) ?: return
         if (index < 0 || index >= m.total || index > m.results.length) return
