@@ -444,6 +444,29 @@ jobs:
                   log("FAIL: multi-answer Check result not shown")
               sh("adb shell input keyevent 4")
               time.sleep(1)
+              sh("adb shell am force-stop %s" % PKG)
+              time.sleep(1)
+              log("am start3: " + sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity 2>&1" % PKG))
+              time.sleep(4)
+              shot("30_saved_quizzes_list")
+              if present(text="Saved quizzes") and present(text="1/2 answered"):
+                  log("PASS: saved quizzes are listed with their progress after the app was restarted")
+              else:
+                  log("FAIL: saved quiz list or its progress is missing")
+              if tap(text="1/2 answered", required=False, wait=1.5):
+                  shot("31_resume_dialog")
+                  if tap(text="Resume at question 2", required=False, wait=2):
+                      shot("32_resumed")
+                      if present(text="Question 2"):
+                          log("PASS: Resume opened question 2 of the saved quiz")
+                      else:
+                          log("FAIL: Resume did not open question 2")
+                  else:
+                      log("FAIL: no Resume option in the dialog")
+              else:
+                  log("FAIL: saved quiz entry not found")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
               home()
 
 
