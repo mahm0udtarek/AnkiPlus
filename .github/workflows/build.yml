@@ -15,8 +15,25 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Use the fixed debug key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Using the fixed debug key"
+          else
+            echo "No DEBUG_KEYSTORE_B64 secret, this build gets a random debug key"
+          fi
       - name: Build
         run: ./gradlew :AnkiDroid:assembleFullDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx5g
+      - name: Show the signing certificate
+        run: |
+          for f in AnkiDroid/build/outputs/apk/full/debug/*arm64*.apk; do
+            echo "APK: $f" | tee -a "$GITHUB_STEP_SUMMARY"
+            keytool -printcert -jarfile "$f" | grep -E "Owner|SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: AnkiPlus-arm64
