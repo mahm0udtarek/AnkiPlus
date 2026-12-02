@@ -32,7 +32,7 @@ jobs:
         run: |
           for f in AnkiDroid/build/outputs/apk/full/debug/*arm64*.apk; do
             echo "APK: $f" | tee -a "$GITHUB_STEP_SUMMARY"
-            keytool -printcert -jarfile "$f" | grep -E "Owner|SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
+            "$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)" verify --print-certs "$f" | grep -E "certificate (DN|SHA-256 digest)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - uses: actions/upload-artifact@v4
         with:
