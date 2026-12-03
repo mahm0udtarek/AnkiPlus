@@ -115,7 +115,7 @@
             android:title="Bottom navigation bar"
             android:summary="Replaces the navigation drawer with a bottom nav bar"
             android:key="@string/dev_bottom_nav_key"
-            android:defaultValue="false"/>
+            android:defaultValue="true"/>
         <SwitchPreferenceCompat
             android:title="Material You"
             android:summary="Not applied to E-Ink"
