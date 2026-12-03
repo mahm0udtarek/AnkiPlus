@@ -3,14 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ankiplus_bg"
     xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        app:liftOnScrollColor="?attr/colorSurface"
+        android:background="@color/ankiplus_nav_bg"
+        app:liftOnScrollColor="@color/ankiplus_nav_bg"
         app:statusBarForeground="?attr/appBarColor">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -20,7 +21,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="?attr/homeAsUpIndicator"
-            app:layout_scrollFlags="scroll|enterAlways|snap"
+            app:layout_scrollFlags="noScroll"
             app:menu="@menu/statistics">
 
             <com.ichi2.ui.FixedTextView
@@ -40,6 +41,7 @@
         android:id="@+id/webview_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/ankiplus_bg"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
