@@ -50,6 +50,8 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.pref_backup_limits_screen_key, // backupLimitsScreen
             R.string.about_screen_key, // aboutScreen
             R.string.pref_switch_profile_screen_key, // switchProfileScreen
+            // AnkiPlus: local-only review setting
+            R.string.ankiplus_pref_two_button_key, // ankiplus_two_button_mode
             // Categories: don't have a value
             R.string.study_screen_category_key, // studyScreenAppearance
             R.string.pref_appearance_screen_key, // appearance_preference_group
