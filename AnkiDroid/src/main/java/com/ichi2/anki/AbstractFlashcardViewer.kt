@@ -61,6 +61,7 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.getSystemService
+import androidx.core.graphics.ColorUtils
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
@@ -897,7 +898,8 @@ abstract class AbstractFlashcardViewer :
         val outline = frameBackground?.mutate() as? android.graphics.drawable.GradientDrawable
         if (outline != null) {
             val tint = getColor(if (dx > 0) R.color.ankiplus_success else R.color.ankiplus_error)
-            val blended = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ankiplus_card_stroke), tint, strength)
+            val strokeColor = getColor(R.color.ankiplus_card_stroke)
+            val blended = ColorUtils.blendARGB(strokeColor, tint, strength)
             outline.setStroke(((1f + 0.5f * strength) * resources.displayMetrics.density).toInt(), blended)
         }
         if (strength >= 1f && !swipeThresholdPassed) {
