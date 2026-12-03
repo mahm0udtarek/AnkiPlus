@@ -497,36 +497,37 @@ jobs:
 
 
 
+          def open_tab(rid, wait):
+              sh("adb shell am force-stop %s" % PKG)
+              time.sleep(1)
+              ensure_home()
+              time.sleep(2)
+              if not present(rid=rid):
+                  log("WARN: " + rid + " not found")
+                  return False
+              tap(rid=rid, wait=wait)
+              return True
+
+
           @scenario("tabs")
           def s_tabs():
-              home()
-              if present(rid="nav_browser"):
-                  tap(rid="nav_browser", wait=4)
+              sh("adb shell cmd uimode night yes")
+              time.sleep(4)
+              if open_tab("nav_browser", 4):
                   shot("40_browse")
                   dump("40_browse")
-                  sh("adb shell input keyevent 4")
-                  time.sleep(1.5)
-              else:
-                  log("WARN: nav_browser not found")
-              home()
-              if present(rid="nav_stats"):
-                  tap(rid="nav_stats", wait=9)
-                  shot("41_statistics")
-                  sh("adb shell input keyevent 4")
-                  time.sleep(1.5)
-              else:
-                  log("WARN: nav_stats not found")
-              home()
-              if present(rid="nav_more"):
-                  tap(rid="nav_more", wait=3)
+              if open_tab("nav_more", 3):
                   sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.25)))
                   time.sleep(2)
                   shot("42_more")
                   dump("42_more")
-                  sh("adb shell input keyevent 4")
-                  time.sleep(1.5)
-              else:
-                  log("WARN: nav_more not found")
+              if open_tab("nav_stats", 9):
+                  nodes = dump("41_statistics")
+                  shot("41_statistics")
+                  if find(nodes, text="WebView") or find(nodes, text="outdated"):
+                      log("WARN: the system WebView is too old to render the statistics page")
+              sh("adb shell cmd uimode night no")
+              time.sleep(3)
               home()
 
 
