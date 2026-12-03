@@ -10,6 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/ankiplus_bg"
         android:orientation="vertical" >
 
         <LinearLayout
@@ -32,6 +33,7 @@
                 android:id="@+id/browser_column_headings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@color/ankiplus_nav_bg"
                 android:orientation="horizontal"
                 android:longClickable="true">
             </LinearLayout>
