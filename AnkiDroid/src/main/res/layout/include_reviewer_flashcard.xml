@@ -12,11 +12,12 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <View
+        android:id="@+id/stack_layer_1"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="6dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="14dp"
         android:layout_above="@+id/bottom_area_layout"
         android:layout_below="@+id/mic_tool_bar_layer"
@@ -24,21 +25,24 @@
         android:background="@drawable/reviewer_card_bg"
         android:elevation="2dp"
         android:importantForAccessibility="no"
-        android:rotation="1.5" />
+        android:scaleX="0.96"
+        android:translationY="6dp" />
     <View
+        android:id="@+id/stack_layer_2"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="6dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="14dp"
         android:layout_above="@+id/bottom_area_layout"
         android:layout_below="@+id/mic_tool_bar_layer"
-        android:alpha="0.65"
+        android:alpha="0.35"
         android:background="@drawable/reviewer_card_bg"
-        android:elevation="2dp"
+        android:elevation="1dp"
         android:importantForAccessibility="no"
-        android:rotation="-1.5" />
+        android:scaleX="0.92"
+        android:translationY="12dp" />
     <FrameLayout
         android:layout_gravity="center"
         android:id="@+id/flashcard"
