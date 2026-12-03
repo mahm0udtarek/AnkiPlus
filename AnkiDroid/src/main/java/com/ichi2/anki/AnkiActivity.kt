@@ -400,7 +400,7 @@ open class AnkiActivity(
         startActivity(deckPicker)
     }
 
-    fun showProgressBar() {
+    open fun showProgressBar() {
         val progressBar = findViewById<ProgressBar>(R.id.progress_bar)
         if (progressBar != null) {
             progressBar.visibility = View.VISIBLE
