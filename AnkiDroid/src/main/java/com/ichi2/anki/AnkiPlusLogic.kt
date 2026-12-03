@@ -94,4 +94,127 @@ internal object AnkiPlusLogic {
             (if (candidateTags.intersect(questionTags).isNotEmpty()) 15 else 0) -
             Math.abs(candidateAnswerLength - answerLength) / 3 +
             noise
+
+    // ---- Quiz text cleaning, cloze parsing and distractor choice ----
+
+    private val latexBlocks =
+        Regex(
+            "\\[latex\\].*?\\[/latex\\]|\\[\\$\\$?\\].*?\\[/\\$\\$?\\]|\\\\\\(.*?\\\\\\)|\\\\\\[.*?\\\\\\]",
+            RegexOption.DOT_MATCHES_ALL,
+        )
+    private val soundTags = Regex("\\[sound:[^\\]]*\\]")
+    private val lineBreakTags = Regex("(?i)<\\s*(br|/div|/p|/li|/tr)\\s*/?>")
+    private val anyTag = Regex("<[^>]*>")
+
+    /** Plain text from a card field: no HTML tags, [sound:] tags or LaTeX, one space between words. */
+    fun cleanField(html: String): String =
+        html
+            .replace(soundTags, " ")
+            .replace(latexBlocks, " ")
+            .replace(lineBreakTags, " ")
+            .replace(anyTag, "")
+            .replace("&nbsp;", " ")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    data class Cloze(
+        val number: Int,
+        val answer: String,
+        val hint: String?,
+    )
+
+    private val clozeRegex = Regex("\\{\\{c(\\d+)::(.*?)(?:::(.*?))?\\}\\}", RegexOption.DOT_MATCHES_ALL)
+
+    fun hasCloze(text: String): Boolean = clozeRegex.containsMatchIn(text)
+
+    /** All cloze deletions in [text], in order. */
+    fun clozes(text: String): List<Cloze> =
+        clozeRegex
+            .findAll(text)
+            .map { m ->
+                val hint = m.groupValues[3].ifEmpty { null }
+                Cloze(m.groupValues[1].toInt(), cleanField(m.groupValues[2]), hint?.let { cleanField(it) })
+            }.toList()
+
+    /** The question for cloze [number]: that cloze becomes "[...]" (or "[hint]"), the others show their text. */
+    fun clozeStem(
+        text: String,
+        number: Int,
+    ): String =
+        cleanField(
+            clozeRegex.replace(text) { m ->
+                if (m.groupValues[1].toInt() == number) {
+                    "[" + (m.groupValues[3].ifEmpty { "..." }) + "]"
+                } else {
+                    m.groupValues[2]
+                }
+            },
+        )
+
+    enum class Script { ARABIC, LATIN, OTHER }
+
+    /** The script most letters of [text] are written in. */
+    fun scriptOf(text: String): Script {
+        var arabic = 0
+        var latin = 0
+        var other = 0
+        text.forEach { c ->
+            if (!c.isLetter()) return@forEach
+            when (Character.UnicodeScript.of(c.code)) {
+                Character.UnicodeScript.ARABIC -> arabic++
+                Character.UnicodeScript.LATIN -> latin++
+                else -> other++
+            }
+        }
+        return when {
+            arabic == 0 && latin == 0 && other == 0 -> Script.OTHER
+            arabic >= latin && arabic >= other -> Script.ARABIC
+            latin >= other -> Script.LATIN
+            else -> Script.OTHER
+        }
+    }
+
+    /**
+     * Up to [count] wrong options for [answer], best first. Options are unique ignoring case, differ from the answer,
+     * share the answer's script (no Arabic options for an English answer) and have a comparable length.
+     * [candidates] must already be ordered best first.
+     */
+    fun pickDistractors(
+        answer: String,
+        candidates: List<String>,
+        count: Int = 3,
+    ): List<String> {
+        val seen = HashSet<String>()
+        seen.add(answer.trim().lowercase())
+        val script = scriptOf(answer)
+        val out = ArrayList<String>()
+        val comparable = ArrayList<String>()
+        val rest = ArrayList<String>()
+        for (c in candidates) {
+            val t = c.trim()
+            if (t.isEmpty() || !seen.add(t.lowercase())) continue
+            if (scriptOf(t) != script && script != Script.OTHER) continue
+            val ratio = (t.length + 1).toDouble() / (answer.length + 1)
+            if (ratio in 0.4..2.5) comparable.add(t) else rest.add(t)
+        }
+        out.addAll(comparable)
+        out.addAll(rest)
+        return out.take(count)
+    }
+
+    /** "my_quiz_file" becomes "My quiz file". */
+    fun prettyTitle(name: String): String {
+        val t = name.replace('_', ' ').replace(Regex("\\s+"), " ").trim()
+        return if (t.isEmpty()) t else t.replaceFirstChar { it.uppercaseChar() }
+    }
+
+    /** Percent of answered questions that were right, 0 when nothing was answered. */
+    fun accuracyPercent(
+        right: Int,
+        answered: Int,
+    ): Int = if (answered <= 0) 0 else right * 100 / answered
 }
