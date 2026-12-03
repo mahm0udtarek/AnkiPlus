@@ -194,10 +194,10 @@ jobs:
                           sh("adb shell input tap %d %d" % (x, y))
                           log("onboarding tap " + label)
                           break
-                  elif present(rid="start_learning_button"):
-                      log("onboarding: deck picker already showing")
-                  else:
+                  if not present(rid="start_learning_button"):
                       sh("adb shell input keyevent 4")
+                  else:
+                      log("onboarding: deck picker already showing")
                   time.sleep(3)
 
 
