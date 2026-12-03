@@ -575,6 +575,9 @@ open class DeckPicker :
 
         deckPickerBinding.deckPickerContent.visibility = View.GONE
         deckPickerBinding.noDecksPlaceholder.visibility = View.GONE
+        // placeholder rows replace the centered spinner while the deck list loads
+        findViewById<View>(R.id.progress_bar)?.visibility = View.GONE
+        setDeckShimmerVisible(true)
 
         // specify a LinearLayoutManager for the RecyclerView
         decksLayoutManager = LinearLayoutManager(this)
@@ -902,6 +905,13 @@ open class DeckPicker :
             deckPickerBinding.statGoalValue.text = goalCards.toString()
             deckPickerBinding.statTodayValue.text = studiedCount.toString()
             deckPickerBinding.statStreakValue.text = streakShown.toString()
+            val goalProgress = deckPickerBinding.goalProgress
+            goalProgress.setProgressCompat(AnkiPlusLogic.goalPercent(studiedCount, goalCards), true)
+            goalProgress.setIndicatorColor(
+                getColor(if (studiedCount >= goalCards) R.color.ankiplus_stat_green else R.color.ankiplus_stat_blue),
+            )
+            goalProgress.contentDescription = getString(R.string.ankiplus_goal_progress_description, studiedCount, goalCards)
+            updateStartButton()
             androidx.core.view.ViewCompat.replaceAccessibilityAction(
                 deckPickerBinding.goalHeaderCard,
                 androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
@@ -931,7 +941,6 @@ open class DeckPicker :
                     android.content.Intent(this@DeckPicker, QuizActivity::class.java),
                 )
             }
-            deckPickerBinding.addSheetButton.setOnClickListener { showAnkiPlusAddSheet() }
             deckPickerBinding.startLearningButton.setOnClickListener { this@DeckPicker.openReviewer() }
         }
 
@@ -1023,6 +1032,7 @@ open class DeckPicker :
         }
 
         fun onDeckListChanged(deckList: FlattenedDeckList) {
+            setDeckShimmerVisible(false)
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
             deckListAdapter.submit(
                 data = deckList.data,
@@ -1031,6 +1041,7 @@ open class DeckPicker :
                     // Restore the saved viewport before allowing a new selection to override it.
                     deckPickerBinding.decks.doOnNextLayout { scrollToFocusedDeck() }
                     deckPickerBinding.decks.requestLayout()
+                    updateStartButton()
                 },
             )
         }
@@ -1042,6 +1053,7 @@ open class DeckPicker :
             if (deckId != lastFocusedDeck) lastFocusedDeck = null
             tryShowStudyOptionsPanel()
             scrollToFocusedDeck()
+            updateStartButton()
         }
 
         fun onDecksReloaded(param: Unit) {
@@ -1874,6 +1886,11 @@ open class DeckPicker :
                 }
                 return true
             }
+            KeyEvent.KEYCODE_Q -> {
+                Timber.i("AnkiPlus add sheet from keypress")
+                showAnkiPlusAddSheet()
+                return true
+            }
             KeyEvent.KEYCODE_Y -> {
                 Timber.i("Sync from keypress")
                 sync()
@@ -2547,6 +2564,52 @@ open class DeckPicker :
             val window = window
             window.setFormat(PixelFormat.RGBA_8888)
         }
+    }
+
+    private var shimmerAnimator: android.animation.ObjectAnimator? = null
+
+    private fun setDeckShimmerVisible(visible: Boolean) {
+        val shimmer = deckPickerBinding.deckShimmer.root
+        shimmerAnimator?.cancel()
+        shimmerAnimator = null
+        shimmer.isVisible = visible
+        if (visible && !animationDisabled()) {
+            shimmerAnimator =
+                android.animation.ObjectAnimator.ofFloat(shimmer, View.ALPHA, 0.4f, 1f).apply {
+                    duration = 800
+                    repeatMode = android.animation.ValueAnimator.REVERSE
+                    repeatCount = android.animation.ValueAnimator.INFINITE
+                    start()
+                }
+        } else {
+            shimmer.alpha = 1f
+        }
+    }
+
+    override fun showProgressBar() {
+        if (::deckListAdapter.isInitialized && deckListAdapter.itemCount == 0) setDeckShimmerVisible(true)
+    }
+
+    override fun hideProgressBar() {
+        super.hideProgressBar()
+        if (::deckListAdapter.isInitialized) setDeckShimmerVisible(false)
+    }
+
+    /** Shows which deck START LEARNING opens, and how much is due in it. */
+    private fun updateStartButton() {
+        if (!::deckListAdapter.isInitialized) return
+        val deckId = viewModel.flowOfFocusedDeck.value
+        val node = deckId?.let { id -> deckListAdapter.currentList.firstOrNull { it.did == id } }
+        val button = deckPickerBinding.startLearningButton
+        if (node == null) {
+            button.text = getString(R.string.ankiplus_start_learning)
+            return
+        }
+        val due = node.newCount + node.lrnCount + node.revCount
+        val name = node.lastDeckNameComponent
+        button.text =
+            getString(if (due > 0) R.string.ankiplus_start_continue else R.string.ankiplus_start_nothing_due, name)
+        button.textDirection = View.TEXT_DIRECTION_ANY_RTL
     }
 
     private fun openReviewer() {
