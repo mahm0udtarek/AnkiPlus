@@ -194,3 +194,38 @@ scale up, but not down.  */
 .night_mode .replay-button svg {
   fill: white;
 }
+
+
+/* AnkiPlus: readable accents on dark backgrounds (pure blue and dark red are unreadable on dark) */
+.night_mode .cloze,
+.night_mode .cloze b,
+.night_mode b,
+.night_mode strong,
+.night_mode [style*="color:#0000ff" i],
+.night_mode [style*="color: #0000ff" i],
+.night_mode [style*="color:#00f;" i],
+.night_mode [style*="color: #00f;" i],
+.night_mode [style*="color:blue" i],
+.night_mode [style*="color: blue" i],
+.night_mode [style*="color:rgb(0, 0, 255)" i],
+.night_mode [style*="color: rgb(0, 0, 255)" i],
+.night_mode font[color="#0000ff" i],
+.night_mode font[color="blue" i] {
+  color: #64B5F6 !important;
+}
+
+.night_mode [style*="color:#ff0000" i],
+.night_mode [style*="color: #ff0000" i],
+.night_mode [style*="color:red" i],
+.night_mode [style*="color: red" i],
+.night_mode [style*="color:darkred" i],
+.night_mode [style*="color: darkred" i],
+.night_mode [style*="color:#8b0000" i],
+.night_mode [style*="color: #8b0000" i],
+.night_mode [style*="color:#c00" i],
+.night_mode [style*="color:rgb(255, 0, 0)" i],
+.night_mode [style*="color: rgb(255, 0, 0)" i],
+.night_mode font[color="#ff0000" i],
+.night_mode font[color="red" i] {
+  color: #FF8A80 !important;
+}
