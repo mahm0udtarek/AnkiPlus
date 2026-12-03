@@ -606,7 +606,7 @@ class QuizActivity : AppCompatActivity() {
                     title.setText(R.string.ankiplus_quiz)
                     questionView.setText(R.string.ankiplus_quiz_import_failed)
                     resultView.text = result.message
-                    resultView.setTextColor(bad)
+                    resultView.setTextColor(getColor(R.color.ankiplus_error_text))
                     optionsBox.removeAllViews()
                     optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
                 }
