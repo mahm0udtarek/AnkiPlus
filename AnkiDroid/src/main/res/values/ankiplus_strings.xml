@@ -23,10 +23,8 @@
     <string name="ankiplus_quiz_choose_deck_button">Choose deck</string>
     <string name="ankiplus_quiz_close">Close</string>
     <string name="ankiplus_quiz_correct">Correct!</string>
-    <string name="ankiplus_quiz_answer_was">Answer: %1$s</string>
     <string name="ankiplus_edit_goal_action">Edit daily goal</string>
     <string name="ankiplus_add_title">Add</string>
-    <string name="ankiplus_add_button_description">Add a card, deck or import</string>
     <string name="ankiplus_add_new_card">New card</string>
     <string name="ankiplus_add_new_deck">New deck</string>
     <string name="ankiplus_add_import">Import</string>
@@ -47,14 +45,10 @@
     <string name="ankiplus_quiz_import_failed">Could not import this file</string>
     <string name="ankiplus_quiz_read_failed">Could not read the file.</string>
     <string name="ankiplus_quiz_check">Check</string>
-    <string name="ankiplus_quiz_choose_n">Choose %1$d answers</string>
     <string name="ankiplus_quiz_missed">%1$s (missed)</string>
     <string name="ankiplus_quiz_saved">Saved quizzes</string>
     <string name="ankiplus_quiz_status_progress">%1$d/%2$d answered</string>
-    <string name="ankiplus_quiz_status_last">Last score %1$d/%2$d</string>
     <string name="ankiplus_quiz_status_new">%1$d questions, not started</string>
-    <string name="ankiplus_quiz_resume">Resume at question %1$d</string>
-    <string name="ankiplus_quiz_start_over">Start over</string>
     <string name="ankiplus_quiz_rename">Rename</string>
     <string name="ankiplus_quiz_delete">Delete</string>
     <string name="ankiplus_quiz_delete_confirm">Delete \"%1$s\"?</string>
