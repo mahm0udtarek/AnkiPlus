@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.isGone
@@ -152,30 +153,22 @@ class DeckAdapter(
             binding.deckExpander.isClickable = false
             binding.deckExpander.setOnClickListener(null)
         }
-        holder.binding.deckLayout.setBackgroundResource(rowCurrentDrawable)
-        // set a different background color for the current selected deck
-        if (node.isSelected) {
-            if (activityHasBackground) {
-                val background =
-                    holder.binding.deckLayout.background
-                        .mutate()
-                background.alpha = (255 * SELECTED_DECK_ALPHA_AGAINST_BACKGROUND).toInt()
-                holder.binding.deckLayout.background = background
-            }
-        } else {
-            holder.binding.deckLayout.setBackgroundResource(selectableItemBackground)
-        }
+        // Rounded surface cards: selected deck gets the teal-outlined surface, subdecks the nested group surface
+        holder.binding.deckLayout.setBackgroundResource(
+            when {
+                node.isSelected -> R.drawable.ankiplus_deck_card_selected
+                node.depth > 0 -> R.drawable.ankiplus_deck_sub
+                else -> R.drawable.ankiplus_deck_card
+            },
+        )
         // Set deck name and colour. Filtered decks have their own colour
         binding.deckName.text = node.lastDeckNameComponent
         binding.deckName.setTextColor(if (node.filtered) deckNameDynColor else deckNameDefaultColor)
 
-        // Set the card counts and their colors
-        binding.deckNew.text = node.newCount.toString()
-        binding.deckNew.setTextColor(if (node.newCount == 0) zeroCountColor else newCountColor)
-        binding.deckLearn.text = node.lrnCount.toString()
-        binding.deckLearn.setTextColor(if (node.lrnCount == 0) zeroCountColor else learnCountColor)
-        binding.deckReview.text = node.revCount.toString()
-        binding.deckReview.setTextColor(if (node.revCount == 0) zeroCountColor else reviewCountColor)
+        // Tinted queue pills; a zero count is shown dimmed without a pill background
+        bindCount(binding.deckNew, node.newCount, R.color.ankiplus_pill_new_text, R.drawable.ankiplus_pill_new)
+        bindCount(binding.deckLearn, node.lrnCount, R.color.ankiplus_pill_learn_text, R.drawable.ankiplus_pill_learn)
+        bindCount(binding.deckReview, node.revCount, R.color.ankiplus_pill_due_text, R.drawable.ankiplus_pill_due)
 
         holder.binding.deckLayout.setOnClickListener { onDeckSelected(node.did) }
         holder.binding.deckLayout.setOnLongClickListener {
@@ -194,6 +187,22 @@ class DeckAdapter(
             } else {
                 false
             }
+        }
+    }
+
+    private fun bindCount(
+        view: TextView,
+        count: Int,
+        textColorRes: Int,
+        pillRes: Int,
+    ) {
+        view.text = count.toString()
+        if (count == 0) {
+            view.setTextColor(view.context.getColor(R.color.ankiplus_count_zero))
+            view.background = null
+        } else {
+            view.setTextColor(view.context.getColor(textColorRes))
+            view.setBackgroundResource(pillRes)
         }
     }
 
