@@ -194,8 +194,9 @@ jobs:
                           sh("adb shell input tap %d %d" % (x, y))
                           log("onboarding tap " + label)
                           break
+                  elif present(rid="start_learning_button"):
+                      log("onboarding: deck picker already showing")
                   else:
-                      hit = find(nodes, desc="Navigate up")
                       sh("adb shell input keyevent 4")
                   time.sleep(3)
 
@@ -217,12 +218,25 @@ jobs:
               sh("adb shell input text '%s'" % back.replace(" ", "%s")); time.sleep(1)
 
 
+          def ensure_home():
+              """The deck picker must be in front; relaunch it if a back press left the app."""
+              if present(rid="start_learning_button"):
+                  return
+              log("relaunch: " + sh("adb shell am start -W -n %s/com.ichi2.anki.DeckPicker 2>&1" % PKG))
+              for _ in range(20):
+                  time.sleep(1)
+                  if present(rid="start_learning_button"):
+                      return
+              raise RuntimeError("deck picker did not open")
+
+
           def home():
               for _ in range(4):
                   if present(rid="start_learning_button"):
                       return
                   sh("adb shell input keyevent 4")
                   time.sleep(1.5)
+              ensure_home()
 
 
           @scenario("home light")
@@ -231,6 +245,7 @@ jobs:
               launch()
               onboarding()
               time.sleep(2)
+              ensure_home()
               shot("01_home_light_empty")
               dump("01_home_light_empty")
 
