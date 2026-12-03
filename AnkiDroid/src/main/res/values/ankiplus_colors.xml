@@ -1,8 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <color name="ankiplus_bg">#F2F6FC</color>
     <color name="ankiplus_stat_blue">#0679B0</color>
     <color name="ankiplus_stat_green">#1A7F37</color>
     <color name="ankiplus_stat_orange">#A65A00</color>
     <color name="ankiplus_card">#FFFFFF</color>
+    <!-- Design tokens (light counterparts of the dark navy and teal system) -->
+    <color name="ankiplus_bg_level_0">#F2F6FC</color>
+    <color name="ankiplus_surface_level_1">#FFFFFF</color>
+    <color name="ankiplus_surface_level_2">#E3ECF8</color>
+    <color name="ankiplus_card_stroke">#1F808080</color>
+    <color name="ankiplus_primary_teal">#0F9D8A</color>
+    <color name="ankiplus_on_primary_teal">#FFFFFF</color>
+    <color name="ankiplus_pill_new_text">#0369A1</color>
+    <color name="ankiplus_pill_new_bg">#1F0369A1</color>
+    <color name="ankiplus_pill_learn_text">#C2410C</color>
+    <color name="ankiplus_pill_learn_bg">#1FC2410C</color>
+    <color name="ankiplus_pill_due_text">#15803D</color>
+    <color name="ankiplus_pill_due_bg">#1F15803D</color>
+    <color name="ankiplus_count_zero">#40000000</color>
+    <color name="ankiplus_success">#15803D</color>
+    <color name="ankiplus_success_fill">#DCFCE7</color>
+    <color name="ankiplus_success_text">#14532D</color>
+    <color name="ankiplus_error">#DC2626</color>
+    <color name="ankiplus_error_fill">#FEE2E2</color>
+    <color name="ankiplus_error_text">#7F1D1D</color>
+    <color name="ankiplus_subdeck_bg">#EAF1FA</color>
+    <color name="ankiplus_dock_bg">#E8EEF7</color>
+    <color name="ankiplus_nav_bg">#F7FAFD</color>
+    <color name="ankiplus_progress_track">#1F808080</color>
+    <color name="ankiplus_selected_fill">#D9F4F0</color>
+    <color name="ankiplus_slate">#334155</color>
+    <color name="ankiplus_launch_bg">#0B121E</color>
+    <color name="ankiplus_nav_indicator">#292DD4BF</color>
+    <color name="ankiplus_pill_neutral">#14000000</color>
 </resources>
