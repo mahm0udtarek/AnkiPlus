@@ -23,6 +23,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import anki.search.BrowserRow.Color
 import com.ichi2.anki.AnkiDroidApp.Companion.sharedPrefs
+import com.ichi2.anki.AnkiPlusLogic
 import com.ichi2.anki.Flag
 import com.ichi2.anki.R
 import com.ichi2.anki.common.annotations.NeedsTest
@@ -250,7 +251,8 @@ class BrowserMultiColumnAdapter(
 
             for (i in 0 until row.cellsCount) {
                 holder.columnViews[i].apply {
-                    text = renderColumn(i)
+                    // Raw HTML in a field must not stretch the row: show plain text
+                    text = AnkiPlusLogic.cleanField(renderColumn(i))
                     val startPadding = if (i == 0) edgePadding else innerPadding
                     val endPadding = if (i == row.cellsCount - 1) edgePadding else innerPadding
                     setPaddingRelative(startPadding, paddingTop, endPadding, paddingBottom)
@@ -295,7 +297,7 @@ class BrowserMultiColumnAdapter(
             Color.COLOR_BURIED -> ThemeUtils.getThemeAttrColor(context, CommonR.attr.buriedColor)
 
             Color.COLOR_DEFAULT, Color.UNRECOGNIZED ->
-                ThemeUtils.getThemeAttrColor(context, android.R.attr.colorBackground)
+                context.getColor(R.color.ankiplus_surface_level_1)
         }
 
     companion object {
@@ -316,6 +318,6 @@ class BrowserMultiColumnAdapter(
         private const val DEFAULT_FONT_SIZE_RATIO = 100
 
         @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-        const val LINES_VISIBLE_WHEN_COLLAPSED = 3
+        const val LINES_VISIBLE_WHEN_COLLAPSED = 2
     }
 }
