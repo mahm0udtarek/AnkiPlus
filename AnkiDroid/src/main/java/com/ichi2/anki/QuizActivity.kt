@@ -295,6 +295,8 @@ class QuizActivity : AppCompatActivity() {
     private fun chooseDeck() {
         title.setText(R.string.ankiplus_quiz)
         questionView.setText(R.string.ankiplus_quiz_choose_deck)
+        // The deck list below is the choice: no oversized prompt card on the hub
+        questionCard.visibility = View.GONE
         resultView.text = ""
         bar.visibility = View.GONE
         optionsBox.removeAllViews()
@@ -304,8 +306,12 @@ class QuizActivity : AppCompatActivity() {
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_all_decks), true) { start("") })
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_import), false) { pickFile.launch(arrayOf("*/*")) })
             addSavedQuizzes()
+            if (decks.isNotEmpty()) {
+                optionsBox.addView(sectionHeader(getString(R.string.ankiplus_quiz_study_from_deck)))
+            }
             decks.forEach { d ->
-                optionsBox.addView(button(d.name, false) { start("deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\"") })
+                val label = AnkiPlusLogic.deckTrail(d.name)
+                optionsBox.addView(button(label, false, singleLine = true) { start("deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\"") })
             }
         }
     }
@@ -313,19 +319,20 @@ class QuizActivity : AppCompatActivity() {
     private fun addSavedQuizzes() {
         val saved = store.list()
         if (saved.isEmpty()) return
-        optionsBox.addView(
-            TextView(this).apply {
-                setText(R.string.ankiplus_quiz_saved)
-                textSize = 14f
-                setTextColor(accentText)
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(0, dp(8), 0, dp(8))
-                androidx.core.view.ViewCompat
-                    .setAccessibilityHeading(this, true)
-            },
-        )
+        optionsBox.addView(sectionHeader(getString(R.string.ankiplus_quiz_saved)))
         saved.forEach { m -> optionsBox.addView(savedCard(m)) }
     }
+
+    private fun sectionHeader(text: String): TextView =
+        TextView(this).apply {
+            this.text = text
+            textSize = 14f
+            setTextColor(accentText)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(8), 0, dp(8))
+            androidx.core.view.ViewCompat
+                .setAccessibilityHeading(this, true)
+        }
 
     private fun savedCard(m: QuizStore.Meta): View {
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
@@ -1009,11 +1016,20 @@ class QuizActivity : AppCompatActivity() {
         q: Q,
         ok: Boolean,
     ) {
-        setFeedback(ok, if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_incorrect_header))
-        statusView.setText(if (ok) R.string.ankiplus_quiz_correct else R.string.ankiplus_quiz_incorrect_short)
         if (q.explanation.isNotBlank()) {
+            // The explanation card says what happened; the bar only keeps the CTA
+            clearFeedback()
+            statusView.text = ""
             explanationView.text = q.explanation
             explanationView.visibility = View.VISIBLE
+        } else {
+            // No explanation: the result shows once, in the bar
+            explanationView.visibility = View.GONE
+            statusView.setText(if (ok) R.string.ankiplus_quiz_correct else R.string.ankiplus_quiz_incorrect_short)
+            setFeedback(
+                ok,
+                if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_incorrect_header),
+            )
         }
     }
 
@@ -1023,6 +1039,7 @@ class QuizActivity : AppCompatActivity() {
         flagButton.visibility = View.GONE
         bar.visibility = View.GONE
         scroller.scrollTo(0, 0)
+        questionCard.visibility = View.VISIBLE
         clearFeedback()
         progressBar.visibility = View.VISIBLE
         progressBar.setProgressCompat(if (order.isEmpty()) 0 else minOf(index, order.size) * 100 / order.size, true)
@@ -1244,12 +1261,17 @@ class QuizActivity : AppCompatActivity() {
     private fun button(
         text: String,
         filled: Boolean,
+        singleLine: Boolean = false,
         onClick: (View) -> Unit,
     ): MaterialButton {
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
         return MaterialButton(this).apply {
             this.text = text
             isAllCaps = false
+            if (singleLine) {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+            }
             textDirection = View.TEXT_DIRECTION_ANY_RTL
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             textSize = 16f
