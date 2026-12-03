@@ -497,6 +497,39 @@ jobs:
 
 
 
+          @scenario("tabs")
+          def s_tabs():
+              home()
+              if present(rid="nav_browser"):
+                  tap(rid="nav_browser", wait=4)
+                  shot("40_browse")
+                  dump("40_browse")
+                  sh("adb shell input keyevent 4")
+                  time.sleep(1.5)
+              else:
+                  log("WARN: nav_browser not found")
+              home()
+              if present(rid="nav_stats"):
+                  tap(rid="nav_stats", wait=9)
+                  shot("41_statistics")
+                  sh("adb shell input keyevent 4")
+                  time.sleep(1.5)
+              else:
+                  log("WARN: nav_stats not found")
+              home()
+              if present(rid="nav_more"):
+                  tap(rid="nav_more", wait=3)
+                  sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.25)))
+                  time.sleep(2)
+                  shot("42_more")
+                  dump("42_more")
+                  sh("adb shell input keyevent 4")
+                  time.sleep(1.5)
+              else:
+                  log("WARN: nav_more not found")
+              home()
+
+
           def scan_logcat():
               log_text = sh("adb logcat -d -v time", timeout=120)
               with open(os.path.join(OUT, "logcat.txt"), "w") as f:
@@ -519,7 +552,7 @@ jobs:
               W, H = size()
               log("screen %dx%d" % (W, H))
               sh("adb logcat -c")
-              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz]:
+              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz, s_tabs]:
                   fn()
               bad = scan_logcat()
               lines = ["# AnkiPlus emulator UI check", ""]
