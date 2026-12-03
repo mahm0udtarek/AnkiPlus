@@ -120,6 +120,11 @@ fun setupBottomNavigation() {
     }
 
     bottomNav.setOnItemSelectedListener { item ->
+        if (item.itemId == R.id.nav_quiz) {
+            // The quiz hub is its own screen: open it and keep the current tab selected
+            deckPicker.startActivity(android.content.Intent(deckPicker, QuizActivity::class.java))
+            return@setOnItemSelectedListener false
+        }
         val navItem = NavigationItem.fromId(item.itemId) ?: return@setOnItemSelectedListener false
         if (item.itemId != bottomNav.selectedItemId) {
             Analytics.sendAnalyticsScreenView(navItem.analyticsScreenName)
