@@ -10,6 +10,12 @@ package com.ichi2.anki
 internal object AnkiPlusLogic {
     private const val DAY_MS = 86_400_000L
 
+    /** Daily goal progress as a percentage from 0 to 100. */
+    fun goalPercent(
+        studied: Int,
+        goal: Int,
+    ): Int = if (goal <= 0) 0 else (minOf(studied.toLong(), goal.toLong()) * 100 / goal).toInt()
+
     /** A quick-add note needs a non-blank front; the back may be empty. */
     fun quickAddValid(front: String): Boolean = front.isNotBlank()
 
