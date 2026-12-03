@@ -354,7 +354,8 @@ class QuizActivity : AppCompatActivity() {
                 minimumWidth = dp(48)
                 minimumHeight = dp(48)
                 setOnClickListener { v ->
-                    PopupMenu(this@QuizActivity, v).apply {
+                    val popup = PopupMenu(this@QuizActivity, v)
+                    popup.apply {
                         menu.add(0, 1, 0, R.string.ankiplus_quiz_restart)
                         menu.add(0, 2, 1, R.string.ankiplus_quiz_rename)
                         menu.add(0, 3, 2, R.string.ankiplus_quiz_delete)
@@ -366,7 +367,8 @@ class QuizActivity : AppCompatActivity() {
                             }
                             true
                         }
-                    }.show()
+                    }
+                    popup.show()
                 }
             }
         val row =
@@ -381,7 +383,7 @@ class QuizActivity : AppCompatActivity() {
             cardElevation = dp(2).toFloat()
             strokeWidth = dp(1)
             strokeColor = "#1F808080".toColorInt()
-            setCardBackgroundColor(androidx.core.content.ContextCompat.getColor(this@QuizActivity, R.color.ankiplus_card))
+            setCardBackgroundColor(this@QuizActivity.getColor(R.color.ankiplus_card))
             isClickable = true
             isFocusable = true
             contentDescription = "${titleView.text}, $status"
@@ -759,7 +761,7 @@ class QuizActivity : AppCompatActivity() {
         picked: Set<Int>,
     ) {
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-        val cardFill = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_card)
+        val cardFill = getColor(R.color.ankiplus_card)
         val multi = q.correctIdx.size > 1
         for (i in 0 until optionsBox.childCount) {
             val v = optionsBox.getChildAt(i) as MaterialButton
@@ -860,7 +862,8 @@ class QuizActivity : AppCompatActivity() {
         val need = q.correctIdx.toSet().size
         val selected = HashSet<Int>()
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-        val cardFill = androidx.core.content.ContextCompat.getColor(this, R.color.ankiplus_card)
+        val cardFill = getColor(R.color.ankiplus_card)
+
         fun helper() {
             setInfo(getString(R.string.ankiplus_quiz_select_n, need, selected.size), accentText)
             checkButton.isEnabled = selected.size == need
