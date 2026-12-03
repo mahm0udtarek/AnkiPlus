@@ -30,6 +30,35 @@ class Statistics : PageFragment(R.layout.page_statistics) {
     override val pagePath: String = "graphs"
     private val binding by viewBinding(PageStatisticsBinding::bind)
 
+    /** Dark theme overrides injected once the statistics page has rendered. */
+    private val themeScript: String =
+        """
+        (function () {
+          var id = 'ankiplus-theme';
+          var style = document.getElementById(id);
+          if (!style) {
+            style = document.createElement('style');
+            style.id = id;
+            (document.head || document.documentElement).appendChild(style);
+          }
+          style.textContent = `
+            html, body, #page, .page { background: #0B121E !important; color: #E6EDF7 !important; }
+            body { --canvas: #0B121E !important; }
+            .card, .box, .stat, .graph, .section, table { background: #131F33 !important;
+              border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 16px !important; }
+            input, select, textarea, input[type=radio], input[type=checkbox] { accent-color: #2DD4BF !important; }
+            h1, h2, h3 { color: #E6EDF7 !important; }
+            a { color: #2DD4BF !important; }
+          `;
+        })();
+        """.trimIndent()
+
+    override fun onCreateWebViewClient(savedInstanceState: Bundle?): PageWebViewClient {
+        val client = super.onCreateWebViewClient(savedInstanceState)
+        client.onPageFinishedCallbacks.add { webView -> webView.evaluateJavascript(themeScript, null) }
+        return client
+    }
+
     /** The PrintJob launched by this Fragment */
     // After killing the app, printManager.printJobs can still list active jobs
     private var pendingPrintJob: PrintJob? = null
