@@ -20,11 +20,14 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.toColorInt
 import androidx.core.text.htmlEncode
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -38,6 +41,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class QuizActivity : AppCompatActivity() {
+    companion object {
+        /** Full deck name: when present the quiz starts straight away for that deck. */
+        const val EXTRA_DECK_NAME = "ankiplus_deck_name"
+    }
+
     private data class Q(
         val question: String,
         val answer: String,
@@ -50,18 +58,13 @@ class QuizActivity : AppCompatActivity() {
         val explanation: String = "",
     )
 
-    // Fills carry white text, so they use darker shades (WCAG AA 4.5:1 against white).
-    private val accent = "#0879BE".toColorInt()
-    private val good = "#1A7F37".toColorInt()
-    private val bad = "#C93A3A".toColorInt()
+    // Fills carry on-primary text, so the tokens supply the matching foreground colour.
+    private val accent get() = getColor(R.color.ankiplus_primary_teal)
+    private val onAccent get() = getColor(R.color.ankiplus_on_primary_teal)
 
     // Text drawn on the card follows the light/dark aware stat colours.
-    private val accentText get() =
-        androidx.core.content.ContextCompat
-            .getColor(this, R.color.ankiplus_stat_blue)
-    private val goodText get() =
-        androidx.core.content.ContextCompat
-            .getColor(this, R.color.ankiplus_stat_green)
+    private val accentText get() = getColor(R.color.ankiplus_stat_blue)
+    private val ink get() = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
     private lateinit var root: LinearLayout
     private lateinit var title: TextView
     private lateinit var questionView: TextView
@@ -84,9 +87,10 @@ class QuizActivity : AppCompatActivity() {
     private var query = ""
     private var loadJob: Job? = null
     private var distMap: Map<Q, List<String>> = emptyMap()
-    private lateinit var nextButton: MaterialButton
-    private lateinit var checkButton: MaterialButton
-    private var onCheck: (() -> Unit)? = null
+    private lateinit var ctaButton: MaterialButton
+    private lateinit var bar: LinearLayout
+    private lateinit var statusView: TextView
+    private val optionRows = ArrayList<OptionRow>()
     private lateinit var scroller: ScrollView
     private var imported: List<Q> = emptyList()
     private var savedId: String? = null
@@ -109,7 +113,7 @@ class QuizActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val surface =
             androidx.core.content.ContextCompat
-                .getColor(this, R.color.ankiplus_card)
+                .getColor(this, R.color.ankiplus_surface_level_1)
         val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
         title =
             TextView(this).apply {
@@ -155,8 +159,9 @@ class QuizActivity : AppCompatActivity() {
                 setTextColor(onSurface)
                 background =
                     GradientDrawable().apply {
-                        cornerRadius = dp(16).toFloat()
-                        setColor("#1F808080".toColorInt())
+                        cornerRadius = dp(14).toFloat()
+                        setColor(getColor(R.color.ankiplus_surface_level_2))
+                        setStroke(dp(1), getColor(R.color.ankiplus_card_stroke))
                     }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
                 visibility = View.GONE
@@ -168,10 +173,15 @@ class QuizActivity : AppCompatActivity() {
         progressBar =
             LinearProgressIndicator(this).apply {
                 max = 100
-                trackThickness = dp(4)
+                trackThickness = dp(3)
                 trackCornerRadius = dp(2)
-                setIndicatorColor(accentText)
+                setIndicatorColor(getColor(R.color.ankiplus_primary_teal))
+                setTrackColor(getColor(R.color.ankiplus_progress_track))
                 visibility = View.GONE
+                layoutParams =
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = dp(8)
+                    }
             }
         flagButton =
             button(getString(R.string.ankiplus_quiz_flag), false) { toggleFlag() }.apply {
@@ -190,21 +200,52 @@ class QuizActivity : AppCompatActivity() {
                     show()
                 }
             }.apply {
-                visibility = View.GONE
-                (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
+                minHeight = dp(44)
+                textSize = 14f
+                cornerRadius = dp(22)
+                minWidth = 0
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    bottomMargin = 0
+                    rightMargin = dp(8)
+                }
             }
-        nextButton =
-            button(getString(R.string.ankiplus_quiz_next), true) {
-                index++
-                show()
-            }.apply {
-                visibility = View.GONE
-                (layoutParams as LinearLayout.LayoutParams).topMargin = dp(16)
+        ctaButton =
+            button(getString(R.string.ankiplus_quiz_check), true) { }.apply {
+                minHeight = dp(44)
+                textSize = 15f
+                cornerRadius = dp(22)
+                minWidth = dp(112)
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    bottomMargin = 0
+                }
             }
-        checkButton =
-            button(getString(R.string.ankiplus_quiz_check), true) { onCheck?.invoke() }.apply {
+        statusView =
+            TextView(this).apply {
+                textSize = 13f
+                gravity = Gravity.CENTER
+                textDirection = View.TEXT_DIRECTION_ANY_RTL
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setTextColor(onSurface)
+                alpha = 0.75f
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(8), 0, dp(8), 0)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        bar =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(10), dp(16), dp(10))
+                setBackgroundResource(R.drawable.ankiplus_quiz_bar)
+                addView(prevButton)
+                addView(statusView)
+                addView(ctaButton)
                 visibility = View.GONE
-                (layoutParams as LinearLayout.LayoutParams).topMargin = dp(16)
             }
         val titleRow =
             LinearLayout(this).apply {
@@ -217,35 +258,50 @@ class QuizActivity : AppCompatActivity() {
         root =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(20), dp(40), dp(20), dp(20))
+                setPadding(dp(20), dp(16), dp(20), dp(20))
                 addView(titleRow)
                 addView(progressBar)
                 addView(questionCard)
                 addView(optionsBox)
                 addView(resultView)
                 addView(explanationView)
-                addView(checkButton)
-                addView(nextButton)
-                addView(prevButton)
             }
         scroller =
             ScrollView(this).apply {
-                fitsSystemWindows = true
-                setBackgroundColor(
-                    androidx.core.content.ContextCompat
-                        .getColor(this@QuizActivity, R.color.ankiplus_bg),
-                )
+                setBackgroundColor(getColor(R.color.ankiplus_bg))
                 addView(root)
             }
-        setContentView(scroller)
+        val frame =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(getColor(R.color.ankiplus_bg))
+                addView(scroller, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+                addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
+        enableEdgeToEdge()
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
+            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updatePadding(top = sys.top)
+            bar.updatePadding(bottom = dp(10) + sys.bottom)
+            insets
+        }
+        setContentView(frame)
         val uri = intent?.data
-        if (uri != null) importFrom(uri) else chooseDeck()
+        val deckName = intent?.getStringExtra(EXTRA_DECK_NAME)
+        if (uri != null) {
+            importFrom(uri)
+        } else if (deckName != null) {
+            start("deck:\"${AnkiPlusLogic.escapeQuery(deckName)}\"")
+        } else {
+            chooseDeck()
+        }
     }
 
     private fun chooseDeck() {
         title.setText(R.string.ankiplus_quiz)
         questionView.setText(R.string.ankiplus_quiz_choose_deck)
         resultView.text = ""
+        bar.visibility = View.GONE
         optionsBox.removeAllViews()
         lifecycleScope.launch {
             val decks = withCol { decks.allNamesAndIds(skipEmptyDefault = true, includeFiltered = false) }
@@ -297,7 +353,7 @@ class QuizActivity : AppCompatActivity() {
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
             }
-        val statusView =
+        val statusLine =
             TextView(this).apply {
                 text = status
                 textSize = 13f
@@ -310,9 +366,10 @@ class QuizActivity : AppCompatActivity() {
         val bar =
             LinearProgressIndicator(this).apply {
                 max = 100
-                trackThickness = dp(6)
-                trackCornerRadius = dp(3)
-                setIndicatorColor(accentText)
+                trackThickness = dp(4)
+                trackCornerRadius = dp(2)
+                setIndicatorColor(accent)
+                setTrackColor(getColor(R.color.ankiplus_progress_track))
                 progress = if (m.total <= 0) 0 else m.answered * 100 / m.total
             }
         val left =
@@ -320,7 +377,7 @@ class QuizActivity : AppCompatActivity() {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 addView(titleView)
-                addView(statusView)
+                addView(statusLine)
                 addView(bar)
             }
         if (m.answered > 0) {
@@ -331,11 +388,11 @@ class QuizActivity : AppCompatActivity() {
                     text = getString(R.string.ankiplus_quiz_accuracy, pct)
                     textSize = 12f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setTextColor((if (strong) "#86EFAC" else "#FFB4AB").toColorInt())
+                    setTextColor(getColor(if (strong) R.color.ankiplus_success_text else R.color.ankiplus_error_text))
                     background =
                         GradientDrawable().apply {
                             cornerRadius = dp(12).toFloat()
-                            setColor((if (strong) "#143829" else "#3B1D22").toColorInt())
+                            setColor(getColor(if (strong) R.color.ankiplus_success_fill else R.color.ankiplus_error_fill))
                         }
                     setPadding(dp(10), dp(4), dp(10), dp(4))
                     layoutParams =
@@ -380,11 +437,11 @@ class QuizActivity : AppCompatActivity() {
                 addView(more)
             }
         return MaterialCardView(this).apply {
-            radius = dp(20).toFloat()
-            cardElevation = dp(2).toFloat()
+            radius = dp(16).toFloat()
+            cardElevation = 0f
             strokeWidth = dp(1)
-            strokeColor = "#1F808080".toColorInt()
-            setCardBackgroundColor(this@QuizActivity.getColor(R.color.ankiplus_card))
+            strokeColor = getColor(R.color.ankiplus_card_stroke)
+            setCardBackgroundColor(getColor(R.color.ankiplus_surface_level_1))
             isClickable = true
             isFocusable = true
             contentDescription = "${titleView.text}, $status"
@@ -485,6 +542,7 @@ class QuizActivity : AppCompatActivity() {
         outcomes.clear()
         flags.clear()
         retrying = false
+        bar.visibility = View.GONE
     }
 
     private fun displayName(uri: Uri): String {
@@ -702,13 +760,14 @@ class QuizActivity : AppCompatActivity() {
     ) {
         resultView.background =
             GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
-                setColor((if (ok) "#143829" else "#3B1D22").toColorInt())
+                cornerRadius = dp(14).toFloat()
+                setColor(getColor(if (ok) R.color.ankiplus_success_fill else R.color.ankiplus_error_fill))
+                setStroke(dp(1), getColor(if (ok) R.color.ankiplus_success else R.color.ankiplus_error))
             }
         resultView.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         resultView.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         resultView.setPadding(dp(18), dp(14), dp(18), dp(14))
-        resultView.setTextColor((if (ok) "#86EFAC" else "#FFB4AB").toColorInt())
+        resultView.setTextColor(getColor(if (ok) R.color.ankiplus_success_text else R.color.ankiplus_error_text))
         resultView.setTypeface(null, android.graphics.Typeface.BOLD)
         resultView.text = text
     }
@@ -749,10 +808,181 @@ class QuizActivity : AppCompatActivity() {
     private fun isAnswered(i: Int): Boolean =
         outcomes.containsKey(i) || (!retrying && savedId?.let { id -> i < (store.meta(id)?.answered ?: 0) } == true)
 
+    /** Puts the pinned bar into its answered state: the main action becomes Next, or Finish on the last question. */
     private fun showNext() {
-        nextButton.setText(if (index + 1 >= order.size) R.string.ankiplus_quiz_finish else R.string.ankiplus_quiz_next)
-        nextButton.visibility = View.VISIBLE
+        ctaButton.setText(if (index + 1 >= order.size) R.string.ankiplus_quiz_finish else R.string.ankiplus_quiz_next)
+        ctaButton.isEnabled = true
+        ctaButton.alpha = 1f
+        ctaButton.setOnClickListener {
+            index++
+            show()
+        }
         scroller.post { scroller.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    /** Fills the main action. A disabled action stays visible at 38% alpha until the answer is ready to check. */
+    private fun setCta(
+        text: Int,
+        enabled: Boolean,
+        onClick: () -> Unit,
+    ) {
+        ctaButton.setText(text)
+        ctaButton.isEnabled = enabled
+        ctaButton.alpha = if (enabled) 1f else 0.38f
+        ctaButton.setOnClickListener { if (ctaButton.isEnabled) onClick() }
+    }
+
+    /**
+     * One answer option: a leading letter badge for single answers, a checkbox badge for multiple answers,
+     * with the selected, correct, wrong and missed states drawn from the design tokens.
+     */
+    private inner class OptionRow(
+        private val letter: String?,
+    ) : LinearLayout(this@QuizActivity) {
+        private val badge = TextView(this@QuizActivity)
+        val label = TextView(this@QuizActivity)
+
+        init {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            layoutParams =
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(10)
+                }
+            badge.apply {
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+            }
+            label.apply {
+                textSize = 16f
+                textDirection = View.TEXT_DIRECTION_ANY_RTL
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                setPadding(dp(12), 0, 0, 0)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            addView(badge)
+            addView(label)
+            idle()
+        }
+
+        private fun paint(
+            fill: Int,
+            stroke: Int,
+            strokeWidth: Int,
+            labelColor: Int,
+            badgeFill: Int,
+            badgeStroke: Int,
+            badgeText: String,
+            badgeTextColor: Int,
+        ) {
+            background =
+                GradientDrawable().apply {
+                    cornerRadius = dp(14).toFloat()
+                    setColor(fill)
+                    setStroke(strokeWidth, stroke)
+                }
+            label.setTextColor(labelColor)
+            badge.background =
+                GradientDrawable().apply {
+                    cornerRadius = dp(if (letter == null) 6 else 13).toFloat()
+                    setColor(badgeFill)
+                    setStroke(dp(1), badgeStroke)
+                }
+            badge.text = badgeText
+            badge.setTextColor(badgeTextColor)
+            alpha = 1f
+        }
+
+        fun idle() {
+            paint(
+                fill = getColor(R.color.ankiplus_surface_level_1),
+                stroke = getColor(R.color.ankiplus_card_stroke),
+                strokeWidth = dp(1),
+                labelColor = ink,
+                badgeFill = Color.TRANSPARENT,
+                badgeStroke = getColor(R.color.ankiplus_card_stroke),
+                badgeText = letter.orEmpty(),
+                badgeTextColor = ink,
+            )
+        }
+
+        fun selected() {
+            val teal = getColor(R.color.ankiplus_primary_teal)
+            paint(
+                fill = getColor(R.color.ankiplus_selected_fill),
+                stroke = teal,
+                strokeWidth = dp(2),
+                labelColor = ink,
+                badgeFill = teal,
+                badgeStroke = teal,
+                badgeText = letter ?: "\u2713",
+                badgeTextColor = onAccent,
+            )
+        }
+
+        fun correct(missed: Boolean) {
+            val ok = getColor(R.color.ankiplus_success)
+            paint(
+                fill = getColor(R.color.ankiplus_success_fill),
+                stroke = ok,
+                strokeWidth = dp(if (missed) 2 else 1),
+                labelColor = getColor(R.color.ankiplus_success_text),
+                badgeFill = ok,
+                badgeStroke = ok,
+                badgeText = "\u2713",
+                badgeTextColor = getColor(R.color.ankiplus_success_fill),
+            )
+        }
+
+        fun wrong() {
+            val err = getColor(R.color.ankiplus_error)
+            paint(
+                fill = getColor(R.color.ankiplus_error_fill),
+                stroke = err,
+                strokeWidth = dp(1),
+                labelColor = getColor(R.color.ankiplus_error_text),
+                badgeFill = err,
+                badgeStroke = err,
+                badgeText = "\u2715",
+                badgeTextColor = getColor(R.color.ankiplus_error_fill),
+            )
+        }
+
+        fun dimmed() {
+            idle()
+            alpha = 0.5f
+        }
+    }
+
+    private fun optionRow(
+        text: String,
+        letter: String?,
+        onClick: () -> Unit,
+    ): OptionRow {
+        val row = OptionRow(letter)
+        row.label.text = text
+        row.isClickable = true
+        row.isFocusable = true
+        row.setOnClickListener { onClick() }
+        return row
+    }
+
+    /** Rebuilds the option list: letters for a single answer, checkboxes when several answers are needed. */
+    private fun addRows(
+        options: List<String>,
+        checkboxes: Boolean,
+    ) {
+        optionsBox.removeAllViews()
+        optionRows.clear()
+        options.forEachIndexed { i, opt ->
+            val letter = if (checkboxes) null else ('A' + i).toString()
+            val row = optionRow(opt, letter) { }
+            optionRows.add(row)
+            optionsBox.addView(row)
+        }
     }
 
     /** Colours the options after an answer, or when going back to a question that was already answered. */
@@ -761,35 +991,21 @@ class QuizActivity : AppCompatActivity() {
         options: List<String>,
         picked: Set<Int>,
     ) {
-        val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-        val cardFill = getColor(R.color.ankiplus_card)
         val multi = q.correctIdx.size > 1
-        for (i in 0 until optionsBox.childCount) {
-            val v = optionsBox.getChildAt(i) as MaterialButton
-            v.isEnabled = false
+        optionRows.forEachIndexed { i, row ->
+            row.isClickable = false
+            val text = options.getOrElse(i) { "" }
+            row.label.text = text
             val isCorrect = isCorrectOption(q, options, i)
             val isPicked = i in picked
-            val missed = multi && isCorrect && !isPicked && picked.isNotEmpty()
-            v.text = if (missed) getString(R.string.ankiplus_quiz_missed, options[i]) else options[i]
             when {
-                isCorrect && (isPicked || !multi) -> {
-                    v.backgroundTintList = ColorStateList.valueOf(good)
-                    v.setTextColor(Color.WHITE)
-                }
-                isPicked -> {
-                    v.backgroundTintList = ColorStateList.valueOf(bad)
-                    v.setTextColor(Color.WHITE)
-                }
+                isCorrect && (isPicked || !multi) -> row.correct(missed = false)
+                isPicked -> row.wrong()
                 isCorrect -> {
-                    v.backgroundTintList = ColorStateList.valueOf(cardFill)
-                    v.strokeColor = ColorStateList.valueOf(good)
-                    v.strokeWidth = dp(5)
-                    v.setTextColor(goodText)
+                    row.label.text = getString(R.string.ankiplus_quiz_missed, text)
+                    row.correct(missed = true)
                 }
-                else -> {
-                    v.backgroundTintList = ColorStateList.valueOf(cardFill)
-                    v.setTextColor(onSurface)
-                }
+                else -> row.dimmed()
             }
         }
     }
@@ -799,6 +1015,7 @@ class QuizActivity : AppCompatActivity() {
         ok: Boolean,
     ) {
         setFeedback(ok, if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_incorrect_header))
+        statusView.setText(if (ok) R.string.ankiplus_quiz_correct else R.string.ankiplus_quiz_incorrect_short)
         if (q.explanation.isNotBlank()) {
             explanationView.text = q.explanation
             explanationView.visibility = View.VISIBLE
@@ -807,11 +1024,9 @@ class QuizActivity : AppCompatActivity() {
 
     private fun show() {
         optionsBox.removeAllViews()
-        nextButton.visibility = View.GONE
-        checkButton.visibility = View.GONE
-        prevButton.visibility = View.GONE
+        optionRows.clear()
         flagButton.visibility = View.GONE
-        onCheck = null
+        bar.visibility = View.GONE
         scroller.scrollTo(0, 0)
         clearFeedback()
         progressBar.visibility = View.VISIBLE
@@ -825,7 +1040,8 @@ class QuizActivity : AppCompatActivity() {
         questionView.text = q.question
         flagButton.visibility = View.VISIBLE
         updateFlagButton()
-        prevButton.visibility = if (index > 0) View.VISIBLE else View.GONE
+        prevButton.isEnabled = index > 0
+        prevButton.alpha = if (index > 0) 1f else 0.38f
         if (isAnswered(index)) {
             showReview(q)
             return
@@ -836,73 +1052,80 @@ class QuizActivity : AppCompatActivity() {
         }
         val options = if (q.choices.isNotEmpty()) q.choices else ((distMap[q] ?: emptyList()) + q.answer).shuffled()
         shown[index] = options
-        options.forEachIndexed { i, opt ->
-            val b = button(opt, false) { }
-            b.setOnClickListener {
-                val ok = isCorrectOption(q, options, i)
-                recordOutcome(ok, setOf(i))
-                paintResult(q, options, setOf(i))
-                showFeedback(q, ok)
-                showNext()
+        addRows(options, checkboxes = false)
+        bar.visibility = View.VISIBLE
+        statusView.setText(R.string.ankiplus_quiz_select_one)
+        setCta(R.string.ankiplus_quiz_check, false) { }
+        var picked = -1
+        optionRows.forEachIndexed { i, row ->
+            row.setOnClickListener {
+                if (picked == i) return@setOnClickListener
+                picked = i
+                optionRows.forEachIndexed { j, other -> if (j == i) other.selected() else other.idle() }
+                statusView.setText(R.string.ankiplus_quiz_ready_check)
+                setCta(R.string.ankiplus_quiz_check, true) {
+                    val ok = isCorrectOption(q, options, i)
+                    recordOutcome(ok, setOf(i))
+                    paintResult(q, options, setOf(i))
+                    showFeedback(q, ok)
+                    showNext()
+                }
             }
-            optionsBox.addView(b)
         }
     }
 
     /** A question that was answered already: shows the options with their result, nothing can be changed. */
     private fun showReview(q: Q) {
         val options = shown[index] ?: q.choices.ifEmpty { listOf(q.answer) }
-        options.forEach { optionsBox.addView(button(it, false) { }) }
-        val picked = picks[index].orEmpty()
-        paintResult(q, options, picked)
+        addRows(options, checkboxes = q.correctIdx.size > 1)
+        paintResult(q, options, picks[index].orEmpty())
         outcomes[index]?.let { showFeedback(q, it) }
+        bar.visibility = View.VISIBLE
         showNext()
     }
 
     private fun showMulti(q: Q) {
         val need = q.correctIdx.toSet().size
         val selected = HashSet<Int>()
-        val onSurface = themeColor(com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
-        val cardFill = getColor(R.color.ankiplus_card)
+        shown[index] = q.choices
+        addRows(q.choices, checkboxes = true)
 
         fun helper() {
-            setInfo(getString(R.string.ankiplus_quiz_select_n, need, selected.size), accentText)
-            checkButton.isEnabled = selected.size == need
+            val ready = selected.size == need
+            statusView.text = getString(R.string.ankiplus_quiz_select_n, need, selected.size)
+            ctaButton.isEnabled = ready
+            ctaButton.alpha = if (ready) 1f else 0.38f
         }
-        shown[index] = q.choices
-        q.choices.forEachIndexed { i, opt ->
-            val b = button(opt, false) { }
-            b.setOnClickListener {
+        optionRows.forEachIndexed { i, row ->
+            row.setOnClickListener {
                 if (i !in selected && selected.size >= need) {
                     // already have all the answers asked for: refuse the extra pick with a small tick
-                    b.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    row.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     return@setOnClickListener
                 }
                 if (!selected.add(i)) selected.remove(i)
-                val on = i in selected
-                b.text = if (on) "\u2713 $opt" else opt
-                b.backgroundTintList = ColorStateList.valueOf(if (on) accent else cardFill)
-                b.setTextColor(if (on) Color.WHITE else onSurface)
+                if (i in selected) row.selected() else row.idle()
                 helper()
             }
-            optionsBox.addView(b)
         }
-        helper()
-        checkButton.visibility = View.VISIBLE
-        onCheck = {
+        bar.visibility = View.VISIBLE
+        ctaButton.setText(R.string.ankiplus_quiz_check)
+        ctaButton.setOnClickListener {
+            if (selected.size != need) return@setOnClickListener
             val exact = selected == q.correctIdx.toSet()
             recordOutcome(exact, selected.toSet())
             paintResult(q, q.choices, selected.toSet())
             showFeedback(q, exact)
-            checkButton.visibility = View.GONE
             showNext()
         }
+        helper()
     }
 
     private fun answerText(q: Q): String =
         if (q.correctIdx.isNotEmpty()) q.correctIdx.sorted().joinToString("; ") { q.choices[it] } else q.answer
 
     private fun showEnd() {
+        bar.visibility = View.GONE
         title.setText(R.string.ankiplus_quiz_finished)
         progressBar.setProgressCompat(100, true)
         questionView.text = getString(R.string.ankiplus_quiz_score, score, order.size)
@@ -924,7 +1147,7 @@ class QuizActivity : AppCompatActivity() {
             flags.sorted().forEach { lines.add("${it + 1}. ${order.getOrNull(it)?.question.orEmpty()}") }
         }
         if (lines.isNotEmpty()) {
-            setInfo(lines.joinToString("\n"), if (wrong.isNotEmpty()) bad else accentText)
+            setInfo(lines.joinToString("\n"), getColor(if (wrong.isNotEmpty()) R.color.ankiplus_error_text else R.color.ankiplus_stat_blue))
             resultView.gravity = Gravity.START
         }
         val missed = wrong.mapNotNull { order.getOrNull(it) }
@@ -1039,16 +1262,12 @@ class QuizActivity : AppCompatActivity() {
             minHeight = dp(56)
             if (filled) {
                 backgroundTintList = ColorStateList.valueOf(accent)
-                setTextColor(Color.WHITE)
+                setTextColor(onAccent)
             } else {
-                backgroundTintList =
-                    ColorStateList.valueOf(
-                        androidx.core.content.ContextCompat
-                            .getColor(this@QuizActivity, R.color.ankiplus_card),
-                    )
+                backgroundTintList = ColorStateList.valueOf(getColor(R.color.ankiplus_surface_level_1))
                 setTextColor(onSurface)
-                strokeColor = ColorStateList.valueOf(accent)
-                strokeWidth = dp(2)
+                strokeColor = ColorStateList.valueOf(getColor(R.color.ankiplus_card_stroke))
+                strokeWidth = dp(1)
             }
             layoutParams =
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
