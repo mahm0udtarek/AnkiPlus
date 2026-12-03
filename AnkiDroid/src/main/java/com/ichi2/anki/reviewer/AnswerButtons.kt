@@ -4,10 +4,9 @@ package com.ichi2.anki.reviewer
 
 import android.content.Context
 import com.ichi2.anki.AnkiActivity
+import com.ichi2.anki.R
 import com.ichi2.anki.cardviewer.ViewerCommand
-import com.ichi2.anki.common.android.animationEnabled
 import com.ichi2.anki.common.utils.android.getColorsFromAttrs
-import com.ichi2.anki.common.utils.android.getResFromAttr
 import com.ichi2.anki.common.android.R as CommonR
 
 /**
@@ -68,11 +67,11 @@ enum class AnswerButtons {
         }
 
     companion object {
-        fun getBackgroundColors(ctx: AnkiActivity): IntArray {
-            // One drawable for every ease: it takes the color from the button theme
-            val attr = if (ctx.animationEnabled()) CommonR.attr.answerButtonRippleRef else CommonR.attr.answerButtonRef
-            val background = getResFromAttr(ctx, attr)
-            return IntArray(entries.size) { background }
+        fun getBackgroundColors(
+            @Suppress("UNUSED_PARAMETER") ctx: AnkiActivity,
+        ): IntArray {
+            // One tonal pill drawable for every ease
+            return IntArray(entries.size) { R.drawable.ankiplus_ease_pill }
         }
 
         fun getTextColors(ctx: Context): IntArray =
