@@ -601,7 +601,8 @@ open class DeckPicker :
         // The first list may arrive after RecyclerView restores its view hierarchy.
         deckListAdapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         deckPickerBinding.decks.adapter = deckListAdapter
-        androidx.recyclerview.widget.ItemTouchHelper(deckSwipeCallback()).attachToRecyclerView(deckPickerBinding.decks)
+        val deckSwipeHelper = androidx.recyclerview.widget.ItemTouchHelper(deckSwipeCallback())
+        deckSwipeHelper.attachToRecyclerView(deckPickerBinding.decks)
         if (bottomNavigationEnabled) {
             deckPickerBinding.decks.addItemDecoration(
                 DeckHierarchyLinesDecoration(this, deckListAdapter),
