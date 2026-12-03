@@ -465,7 +465,7 @@ open class PrefsRepository protected constructor(
     var devIsCardBrowserFragmented: Boolean by booleanPref(R.string.dev_card_browser_fragmented, false)
 
     @set:VisibleForTesting
-    var devBottomNavEnabled: Boolean by booleanPref(R.string.dev_bottom_nav_key, false)
+    var devBottomNavEnabled: Boolean by booleanPref(R.string.dev_bottom_nav_key, true)
 
     @set:VisibleForTesting
     var devMaterialYouEnabled: Boolean by booleanPref(R.string.dev_material_you_key, false)
