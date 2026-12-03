@@ -3,10 +3,10 @@
   <item android:drawable="@color/ankiplus_launch_bg"/>
   <!-- AnkiPlus teal star -->
   <item
-      android:width="144dp"
-      android:height="144dp"
+      android:width="108dp"
+      android:height="108dp"
       android:gravity="center"
-      android:drawable="@drawable/launch_star"/>
+      android:drawable="@drawable/ankiplus_splash_icon"/>
   <!-- AnkiPlus wordmark -->
   <item
       android:top="200dp"
