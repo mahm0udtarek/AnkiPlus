@@ -41,11 +41,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class QuizActivity : AppCompatActivity() {
-    companion object {
-        /** Full deck name: when present the quiz starts straight away for that deck. */
-        const val EXTRA_DECK_NAME = "ankiplus_deck_name"
-    }
-
     private data class Q(
         val question: String,
         val answer: String,
@@ -1241,6 +1236,8 @@ class QuizActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** Full deck name: when present the quiz starts straight away for that deck. */
+        const val EXTRA_DECK_NAME = "ankiplus_deck_name"
         private const val MAX_QUIZ_CHARS = 2_000_000
     }
 
