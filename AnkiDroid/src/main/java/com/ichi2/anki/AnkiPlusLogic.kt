@@ -212,6 +212,14 @@ internal object AnkiPlusLogic {
         return if (t.isEmpty()) t else t.replaceFirstChar { it.uppercaseChar() }
     }
 
+    /** "Parent::Child" becomes "Parent › Child" for one-line deck labels. */
+    fun deckTrail(name: String): String =
+        name
+            .split("::")
+            .filter { it.isNotBlank() }
+            .joinToString(" \u203A ")
+            .ifEmpty { name }
+
     /** Percent of answered questions that were right, 0 when nothing was answered. */
     fun accuracyPercent(
         right: Int,
