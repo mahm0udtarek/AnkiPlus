@@ -20,6 +20,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
+import android.text.BidiFormatter
 import android.text.util.Linkify
 import android.view.KeyEvent
 import android.view.Menu
@@ -2703,10 +2704,11 @@ open class DeckPicker :
             return
         }
         val due = node.newCount + node.lrnCount + node.revCount
-        val name = node.lastDeckNameComponent
+        // Isolate the deck name so "Continue: " stays on the start side whatever the deck's script
+        val name = BidiFormatter.getInstance().unicodeWrap(node.lastDeckNameComponent)
         button.text =
             getString(if (due > 0) R.string.ankiplus_start_continue else R.string.ankiplus_start_nothing_due, name)
-        button.textDirection = View.TEXT_DIRECTION_ANY_RTL
+        button.textDirection = View.TEXT_DIRECTION_LOCALE
     }
 
     private fun openReviewer() {
