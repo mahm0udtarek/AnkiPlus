@@ -59,5 +59,8 @@
     <string name="ankiplus_quiz_delete">Delete</string>
     <string name="ankiplus_quiz_delete_confirm">Delete \"%1$s\"?</string>
     <string name="ankiplus_quiz_missed_list">Questions you missed:</string>
+    <string name="ankiplus_start_continue">Continue: %1$s</string>
+    <string name="ankiplus_start_nothing_due">%1$s: nothing due</string>
+    <string name="ankiplus_goal_progress_description">Daily goal: %1$d of %2$d cards</string>
 </resources>
 
