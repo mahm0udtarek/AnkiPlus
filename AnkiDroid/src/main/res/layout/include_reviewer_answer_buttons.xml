@@ -161,7 +161,7 @@
             android:layout_height="?minTouchTargetSize"
             android:orientation="vertical"
             android:focusable="true"
-            android:background="?attr/answerButtonRef"
+            android:background="@drawable/ankiplus_show_answer_pill"
             tools:visibility="visible"
             android:theme="@style/HardButton">
 
@@ -169,7 +169,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:textColor="?attr/showAnswerTextColor"
+                android:textColor="@color/ankiplus_primary_teal"
+                android:textStyle="bold"
                 android:text="@string/show_answer"
                 style="@style/FooterButton" />
         </FrameLayout>
