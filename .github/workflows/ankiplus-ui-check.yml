@@ -252,7 +252,7 @@ jobs:
               """The deck picker must be in front; relaunch it if a back press left the app."""
               if home_showing():
                   return
-              log("relaunch: " + sh("adb shell am start -W -n %s/com.ichi2.anki.DeckPicker 2>&1" % PKG))
+              launch()
               for i in range(24):
                   time.sleep(1)
                   if home_showing():
