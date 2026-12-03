@@ -186,6 +186,7 @@
                 android:background="@drawable/start_button_bg"
                 android:text="@string/ankiplus_start_learning"
                 android:textColor="@color/ankiplus_on_primary_teal"
+                android:textDirection="locale"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:maxLines="1"
@@ -229,7 +230,7 @@
                             android:drawSelectorOnTop="true"
                             android:fastScrollEnabled="true"
                             android:focusable="true"
-                            android:paddingBottom="72dp"
+                            android:paddingBottom="132dp"
                             android:scrollbars="vertical" />
                     </com.ichi2.anki.ui.BottomFadeFrameLayout>
 
@@ -243,7 +244,11 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentBottom="true"
                         android:layout_marginBottom="4dp"
-                        android:gravity="center"/>
+                        android:gravity="center"
+                        android:paddingStart="16dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="96dp"
+                        android:paddingBottom="6dp"/>
 
                 </RelativeLayout>
 
