@@ -1553,13 +1553,14 @@ open class Reviewer :
         textBarReview.text = revCount
         val activeQueue = if (counts.count() != 0) queue.countsIndex else null
         listOf(
-            textBarNew to Counts.Queue.NEW,
-            textBarLearn to Counts.Queue.LRN,
-            textBarReview to Counts.Queue.REV,
-        ).forEach { (chip, which) ->
+            Triple(textBarNew, Counts.Queue.NEW, R.drawable.count_chip_active_new),
+            Triple(textBarLearn, Counts.Queue.LRN, R.drawable.count_chip_active_learn),
+            Triple(textBarReview, Counts.Queue.REV, R.drawable.count_chip_active_review),
+        ).forEach { (chip, which, activeBg) ->
             val active = activeQueue == which
-            chip.setBackgroundResource(if (active) R.drawable.count_chip_active_bg else R.drawable.count_chip_bg)
+            chip.setBackgroundResource(if (active) activeBg else R.drawable.count_chip_bg)
             chip.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            chip.fontFeatureSettings = "tnum"
         }
     }
 
