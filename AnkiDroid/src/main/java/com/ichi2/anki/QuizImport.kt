@@ -18,6 +18,7 @@ internal object QuizImport {
         val question: String,
         val choices: List<String>,
         val answers: List<Int>,
+        val explanation: String = "",
     ) {
         val answerIndex: Int get() = answers.first()
     }
@@ -32,8 +33,11 @@ internal object QuizImport {
         ) : Result()
     }
 
+    private const val MAX_QUESTIONS = 500
+
     private val questionLine = Regex("^(?:q|question)\\s*[:.]\\s*(.+)$", RegexOption.IGNORE_CASE)
     private val answerLine = Regex("^(?:answer|ans|correct)\\s*[:=]\\s*(.+)$", RegexOption.IGNORE_CASE)
+    private val explanationLine = Regex("^(?:explanation|why)\\s*[:=]\\s*(.+)$", RegexOption.IGNORE_CASE)
     private val choiceLine = Regex("^([A-Fa-f])\\s*[:.)]\\s*(.+)$")
 
     private fun resolve(
@@ -69,6 +73,7 @@ internal object QuizImport {
         var question: String? = null
         var questionAt = 0
         var answer: String? = null
+        var explanation = ""
         val choices = ArrayList<String>()
 
         fun finish(): String? {
@@ -76,9 +81,10 @@ internal object QuizImport {
             if (choices.size < 2) return "The question at line $questionAt needs at least 2 choices."
             val a = answer ?: return "The question at line $questionAt has no Answer line."
             val idx = resolveAll(a, choices) ?: return "The answer \"$a\" (line $questionAt) is not one of the choices."
-            items.add(Item(q, choices.toList(), idx))
+            items.add(Item(q, choices.toList(), idx, explanation))
             question = null
             answer = null
+            explanation = ""
             choices.clear()
             return null
         }
@@ -90,8 +96,10 @@ internal object QuizImport {
             val qm = questionLine.matchEntire(line)
             val am = answerLine.matchEntire(line)
             val cm = choiceLine.matchEntire(line)
+            val em = explanationLine.matchEntire(line)
             val problem: String? =
                 when {
+                    qm != null && items.size >= MAX_QUESTIONS -> "A quiz can have at most $MAX_QUESTIONS questions."
                     qm != null -> {
                         val err = finish()
                         question = qm.groupValues[1].trim()
@@ -99,6 +107,10 @@ internal object QuizImport {
                         err
                     }
                     question == null -> "Line $no comes before any \"Q:\" line."
+                    em != null -> {
+                        explanation = em.groupValues[1].trim().take(500)
+                        null
+                    }
                     am != null -> {
                         if (answer != null) {
                             "Line $no: this question already has an Answer line."
