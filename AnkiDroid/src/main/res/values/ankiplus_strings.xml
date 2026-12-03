@@ -47,6 +47,7 @@
     <string name="ankiplus_quiz_check">Check</string>
     <string name="ankiplus_quiz_missed">%1$s (missed)</string>
     <string name="ankiplus_quiz_saved">Saved quizzes</string>
+    <string name="ankiplus_quiz_study_from_deck">Study from deck</string>
     <string name="ankiplus_quiz_status_progress">%1$d/%2$d answered</string>
     <string name="ankiplus_quiz_status_new">%1$d questions, not started</string>
     <string name="ankiplus_quiz_rename">Rename</string>
