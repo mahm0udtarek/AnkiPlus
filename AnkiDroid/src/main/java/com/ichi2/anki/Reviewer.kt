@@ -1452,6 +1452,16 @@ open class Reviewer :
         easeButton3!!.setup(background[2], textColor[2], CommonString.ease_button_good)
         easeButton4!!.setVisibility(View.VISIBLE)
         easeButton3!!.requestFocus()
+        if (sharedPrefs().getBoolean(getString(R.string.ankiplus_pref_two_button_key), false)) {
+            easeButton2!!.setVisibility(View.GONE)
+            easeButton4!!.setVisibility(View.GONE)
+        }
+        queueState?.let { state ->
+            launchCatchingTask {
+                val labels = withCol { sched.describeNextStates(state.states) }
+                setSwipeIntervals(labels[0], labels[2])
+            }
+        }
 
         // Show next review time
         if (shouldShowNextReviewTime()) {
@@ -1541,6 +1551,16 @@ open class Reviewer :
         textBarNew.text = newCount
         textBarLearn.text = lrnCount
         textBarReview.text = revCount
+        val activeQueue = if (counts.count() != 0) queue.countsIndex else null
+        listOf(
+            textBarNew to Counts.Queue.NEW,
+            textBarLearn to Counts.Queue.LRN,
+            textBarReview to Counts.Queue.REV,
+        ).forEach { (chip, which) ->
+            val active = activeQueue == which
+            chip.setBackgroundResource(if (active) R.drawable.count_chip_active_bg else R.drawable.count_chip_bg)
+            chip.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
     }
 
     override fun fillFlashcard() {
