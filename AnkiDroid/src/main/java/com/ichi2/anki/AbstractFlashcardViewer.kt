@@ -861,6 +861,7 @@ abstract class AbstractFlashcardViewer :
     private var swipeStartedInCard = false
     private var swipeDragging = false
     private var swipeVerticalLocked = false
+    private var swipeThresholdPassed = false
 
     /** Shows the next interval on the swipe stamps, e.g. "Again · <1m". */
     fun setSwipeIntervals(
@@ -882,6 +883,34 @@ abstract class AbstractFlashcardViewer :
         again?.translationX = dx
         gotIt?.alpha = if (dx > 0) strength else 0f
         again?.alpha = if (dx < 0) strength else 0f
+        // The cards stacked behind come forward while dragging
+        findViewById<View>(R.id.stack_layer_1)?.apply {
+            scaleX = 0.96f + 0.04f * strength
+            alpha = 0.65f + 0.35f * strength
+        }
+        findViewById<View>(R.id.stack_layer_2)?.apply {
+            scaleX = 0.92f + 0.04f * strength
+            alpha = 0.35f + 0.30f * strength
+        }
+        // The card outline turns green or red in proportion to the drag
+        val outline = cardFrame?.background?.mutate() as? android.graphics.drawable.GradientDrawable
+        if (outline != null) {
+            val tint = getColor(if (dx > 0) R.color.ankiplus_success else R.color.ankiplus_error)
+            val blended = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ankiplus_card_stroke), tint, strength)
+            outline.setStroke(((1f + 0.5f * strength) * resources.displayMetrics.density).toInt(), blended)
+        }
+        if (strength >= 1f && !swipeThresholdPassed) {
+            swipeThresholdPassed = true
+            findViewById<View>(android.R.id.content)?.performHapticFeedback(
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    android.view.HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE
+                } else {
+                    android.view.HapticFeedbackConstants.CLOCK_TICK
+                },
+            )
+        } else if (strength < 1f) {
+            swipeThresholdPassed = false
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
