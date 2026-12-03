@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded pill drawn inside the button bounds: the view keeps its full size, so the
+     reviewer's bottom inset band still maps taps to the button. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="6dp"
+        android:left="12dp"
+        android:right="12dp"
+        android:top="6dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ankiplus_surface_level_2" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/ankiplus_primary_teal" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</layer-list>
