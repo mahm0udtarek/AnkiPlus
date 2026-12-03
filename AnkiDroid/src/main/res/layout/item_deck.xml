@@ -49,6 +49,8 @@
             android:minHeight="48dp"
             android:background="@color/transparent"
             android:gravity="start|center_vertical"
+            android:textDirection="anyRtl"
+            android:textAlignment="viewStart"
             android:maxLines="2"
             android:ellipsize="end"
             android:textColor="?android:textColorPrimary"
