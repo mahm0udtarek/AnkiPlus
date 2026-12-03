@@ -62,5 +62,25 @@
     <string name="ankiplus_start_continue">Continue: %1$s</string>
     <string name="ankiplus_start_nothing_due">%1$s: nothing due</string>
     <string name="ankiplus_goal_progress_description">Daily goal: %1$d of %2$d cards</string>
+    <string name="ankiplus_pref_two_button_key" translatable="false">ankiplus_two_button_mode</string>
+    <string name="ankiplus_pref_two_button_title">Two-button review</string>
+    <string name="ankiplus_pref_two_button_summary">Show only Again and Good after revealing the answer</string>
+    <string name="ankiplus_stamp_with_interval">%1$s · %2$s</string>
+    <string name="ankiplus_quiz_restart">Restart</string>
+    <string name="ankiplus_quiz_more">More options</string>
+    <string name="ankiplus_quiz_accuracy">%1$d%% correct</string>
+    <string name="ankiplus_quiz_previous">Previous</string>
+    <string name="ankiplus_quiz_flag">Flag</string>
+    <string name="ankiplus_quiz_flagged">Flagged</string>
+    <string name="ankiplus_quiz_flagged_list">Flagged questions:</string>
+    <string name="ankiplus_quiz_incorrect_header">Incorrect. Review the highlighted option(s) above.</string>
+    <string name="ankiplus_quiz_select_n">Select %1$d answers (%2$d/%1$d selected)</string>
+    <string name="ankiplus_quiz_retry_missed">Retry missed questions</string>
+    <string name="ankiplus_quiz_make_cards">Create flashcards from missed questions</string>
+    <string name="ankiplus_quiz_make_cards_confirm">Add %1$d cards to the Anki deck \"%2$s\"? This writes to your collection.</string>
+    <string name="ankiplus_quiz_make_cards_done">Added %1$d cards to \"%2$s\".</string>
+    <string name="ankiplus_quiz_make_cards_failed">Could not add the cards.</string>
+    <string name="ankiplus_quiz_missed_deck">Quiz missed: %1$s</string>
+    <string name="ankiplus_quiz_more_glyph" translatable="false">⋮</string>
 </resources>
 
