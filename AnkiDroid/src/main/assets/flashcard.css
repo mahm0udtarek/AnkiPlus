@@ -229,3 +229,27 @@ scale up, but not down.  */
 .night_mode font[color="red" i] {
   color: #FF8A80 !important;
 }
+
+/* AnkiPlus: hairline divider and answer reveal */
+hr#answer {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.35), transparent);
+    animation: ankiplus-reveal 150ms ease-out both;
+}
+
+hr#answer ~ * {
+    animation: ankiplus-reveal 150ms ease-out both;
+}
+
+@keyframes ankiplus-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
