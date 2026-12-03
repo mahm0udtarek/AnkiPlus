@@ -893,7 +893,8 @@ abstract class AbstractFlashcardViewer :
             alpha = 0.35f + 0.30f * strength
         }
         // The card outline turns green or red in proportion to the drag
-        val outline = cardFrame?.background?.mutate() as? android.graphics.drawable.GradientDrawable
+        val frameBackground = cardFrame?.background
+        val outline = frameBackground?.mutate() as? android.graphics.drawable.GradientDrawable
         if (outline != null) {
             val tint = getColor(if (dx > 0) R.color.ankiplus_success else R.color.ankiplus_error)
             val blended = androidx.core.graphics.ColorUtils.blendARGB(getColor(R.color.ankiplus_card_stroke), tint, strength)
