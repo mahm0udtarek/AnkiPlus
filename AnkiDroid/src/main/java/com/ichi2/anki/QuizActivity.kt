@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.toColorInt
+import androidx.core.text.htmlEncode
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -977,7 +978,7 @@ class QuizActivity : AppCompatActivity() {
         deckName: String,
         b: MaterialButton,
     ) {
-        val rows = missed.map { TextUtils.htmlEncode(it.question) to TextUtils.htmlEncode(answerText(it)) }
+        val rows = missed.map { it.question.htmlEncode() to answerText(it).htmlEncode() }
         lifecycleScope.launch {
             val added =
                 try {
