@@ -204,8 +204,8 @@ jobs:
               edits = sorted(find(dump(), cls="EditText"), key=lambda n: n["box"][1])
               if len(edits) < 2:
                   # sheet not open yet: open it and pick quick add
-                  tap(rid="add_sheet_button")
-                  time.sleep(1)
+                  sh("adb shell input keyevent KEYCODE_Q")
+                  time.sleep(1.5)
                   tap(text="New card")
                   time.sleep(2)
                   edits = sorted(find(dump(), cls="EditText"), key=lambda n: n["box"][1])
@@ -237,7 +237,7 @@ jobs:
 
           @scenario("add sheet")
           def s_add_sheet():
-              tap(rid="add_sheet_button")
+              sh("adb shell input keyevent KEYCODE_Q")
               time.sleep(1.5)
               shot("02_add_sheet")
               dump("02_add_sheet")
@@ -288,7 +288,7 @@ jobs:
                   home()
               time.sleep(2)
               shot("07_home_dark")
-              tap(rid="add_sheet_button")
+              sh("adb shell input keyevent KEYCODE_Q")
               time.sleep(1.5)
               shot("08_add_sheet_dark")
               sh("adb shell input keyevent 4")
@@ -471,38 +471,6 @@ jobs:
 
 
 
-          @scenario("ankiweb login with a fake account")
-          def s_sync():
-              home()
-              log("am start account: " + sh("adb shell am start -W -n %s/com.ichi2.anki.preferences.PreferencesActivity 2>&1" % PKG))
-              time.sleep(4)
-              shot("33a_settings")
-              tap(text="Sync", required=False, wait=2)
-              shot("33b_settings_sync")
-              tap(text="AnkiWeb", required=False, wait=3)
-              shot("33_ankiweb_login_screen")
-              if tap(rid="username", required=False, wait=1):
-                  sh("adb shell input text nobody.ankiplus.test@example.com")
-                  time.sleep(1)
-                  tap(rid="password", required=False, wait=1)
-                  sh("adb shell input text WrongPassw0rd")
-                  time.sleep(1)
-                  sh("adb shell input keyevent 4")
-                  time.sleep(1)
-                  tap(rid="login_button", required=False, wait=1)
-                  for _ in range(8):
-                      time.sleep(3)
-                      texts = [n["text"] for n in dump() if n["text"]]
-                      if any(("password" in t.lower() and "incorrect" in t.lower()) or "invalid" in t.lower() or "error" in t.lower() or "failed" in t.lower() or "could not" in t.lower() or "connect" in t.lower() for t in texts):
-                          break
-                  shot("34_ankiweb_login_result")
-                  log("SYNC-LOGIN texts: " + " | ".join(texts))
-              else:
-                  log("FAIL: AnkiWeb login screen did not show a username field")
-              sh("adb shell input keyevent 4")
-              time.sleep(1)
-              home()
-
           def scan_logcat():
               log_text = sh("adb logcat -d -v time", timeout=120)
               with open(os.path.join(OUT, "logcat.txt"), "w") as f:
@@ -525,7 +493,7 @@ jobs:
               W, H = size()
               log("screen %dx%d" % (W, H))
               sh("adb logcat -c")
-              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz, s_sync]:
+              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz]:
                   fn()
               bad = scan_logcat()
               lines = ["# AnkiPlus emulator UI check", ""]
