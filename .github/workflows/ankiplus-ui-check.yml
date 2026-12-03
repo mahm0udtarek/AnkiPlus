@@ -1,6 +1,15 @@
 name: AnkiPlus emulator UI check
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Which scenarios to run"
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - tabs
 permissions:
   contents: read
 jobs:
@@ -218,15 +227,38 @@ jobs:
               sh("adb shell input text '%s'" % back.replace(" ", "%s")); time.sleep(1)
 
 
+          def dismiss_webview_dialog():
+              """The emulator's system WebView is older than the app requires, so a modal
+              'system WebView is outdated' dialog covers the deck picker. Clear it."""
+              nodes = dump()
+              if not (find(nodes, text="outdated") or find(nodes, text="WebView")):
+                  return False
+              log("webview dialog is in front; dismissing it")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              nodes = dump()
+              if find(nodes, text="outdated") or find(nodes, text="WebView"):
+                  sh("adb shell input tap %d %d" % (W // 2, int(H * 0.2)))
+                  time.sleep(1)
+              return True
+
+
+          def home_showing(nodes=None):
+              nodes = nodes if nodes is not None else dump()
+              return bool(find(nodes, rid="start_learning_button") or find(nodes, rid="nav_browser"))
+
+
           def ensure_home():
               """The deck picker must be in front; relaunch it if a back press left the app."""
-              if present(rid="start_learning_button"):
+              if home_showing():
                   return
               log("relaunch: " + sh("adb shell am start -W -n %s/com.ichi2.anki.DeckPicker 2>&1" % PKG))
-              for _ in range(20):
+              for i in range(24):
                   time.sleep(1)
-                  if present(rid="start_learning_button"):
+                  if home_showing():
                       return
+                  if i in (2, 5, 9, 14):
+                      dismiss_webview_dialog()
               raise RuntimeError("deck picker did not open")
 
 
@@ -501,6 +533,7 @@ jobs:
               sh("adb shell am force-stop %s" % PKG)
               time.sleep(1)
               ensure_home()
+              dismiss_webview_dialog()
               time.sleep(2)
               if not present(rid=rid):
                   log("WARN: " + rid + " not found")
@@ -553,7 +586,10 @@ jobs:
               W, H = size()
               log("screen %dx%d" % (W, H))
               sh("adb logcat -c")
-              for fn in [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz, s_tabs]:
+              scen = [s_home_light, s_add_sheet, s_quick_add, s_home_dark, s_goal, s_review, s_quiz, s_tabs]
+              if os.environ.get("UI_MODE", "all") == "tabs":
+                  scen = [s_home_light, s_tabs]
+              for fn in scen:
                   fn()
               bad = scan_logcat()
               lines = ["# AnkiPlus emulator UI check", ""]
@@ -582,7 +618,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash -c "adb install -r -g AnkiDroid/build/outputs/apk/full/debug/*x86_64-debug.apk && UI_OUT=$GITHUB_WORKSPACE/ui-out python3 /tmp/ui_check.py"
+          script: bash -c "adb install -r -g AnkiDroid/build/outputs/apk/full/debug/*x86_64-debug.apk && UI_OUT=$GITHUB_WORKSPACE/ui-out UI_MODE=${{ inputs.mode }} python3 /tmp/ui_check.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
