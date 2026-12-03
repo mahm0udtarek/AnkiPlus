@@ -69,6 +69,9 @@
     <string name="ankiplus_quiz_flagged_list">Flagged questions:</string>
     <string name="ankiplus_quiz_incorrect_header">Incorrect. Review the highlighted option(s) above.</string>
     <string name="ankiplus_quiz_select_n">Select %1$d answers (%2$d/%1$d selected)</string>
+    <string name="ankiplus_quiz_select_one">Select one answer</string>
+    <string name="ankiplus_quiz_ready_check">Ready to check</string>
+    <string name="ankiplus_quiz_incorrect_short">Not quite</string>
     <string name="ankiplus_quiz_retry_missed">Retry missed questions</string>
     <string name="ankiplus_quiz_make_cards">Create flashcards from missed questions</string>
     <string name="ankiplus_quiz_make_cards_confirm">Add %1$d cards to the Anki deck \"%2$s\"? This writes to your collection.</string>
@@ -76,5 +79,6 @@
     <string name="ankiplus_quiz_make_cards_failed">Could not add the cards.</string>
     <string name="ankiplus_quiz_missed_deck">Quiz missed: %1$s</string>
     <string name="ankiplus_quiz_more_glyph" translatable="false">⋮</string>
+    <string name="ankiplus_compact_summary">%1$d/%2$d Today · Streak %3$d</string>
 </resources>
 
