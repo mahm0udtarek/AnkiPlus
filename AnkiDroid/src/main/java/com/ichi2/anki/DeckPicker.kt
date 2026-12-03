@@ -601,6 +601,7 @@ open class DeckPicker :
         // The first list may arrive after RecyclerView restores its view hierarchy.
         deckListAdapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         deckPickerBinding.decks.adapter = deckListAdapter
+        androidx.recyclerview.widget.ItemTouchHelper(deckSwipeCallback()).attachToRecyclerView(deckPickerBinding.decks)
         if (bottomNavigationEnabled) {
             deckPickerBinding.decks.addItemDecoration(
                 DeckHierarchyLinesDecoration(this, deckListAdapter),
@@ -840,6 +841,7 @@ open class DeckPicker :
         // Only allow pull-to-sync when the deck list is scrolled to the top.
         deckPickerBinding.decks.doOnScrolled { _, _ ->
             pullToSyncWrapper.isEnabled = decksLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+            updateHeroCollapse()
         }
     }
 
@@ -908,9 +910,11 @@ open class DeckPicker :
             val goalProgress = deckPickerBinding.goalProgress
             goalProgress.setProgressCompat(AnkiPlusLogic.goalPercent(studiedCount, goalCards), true)
             goalProgress.setIndicatorColor(
-                getColor(if (studiedCount >= goalCards) R.color.ankiplus_stat_green else R.color.ankiplus_stat_blue),
+                getColor(if (studiedCount >= goalCards) R.color.ankiplus_success else R.color.ankiplus_primary_teal),
             )
             goalProgress.contentDescription = getString(R.string.ankiplus_goal_progress_description, studiedCount, goalCards)
+            deckPickerBinding.goalCompactPill.text =
+                getString(R.string.ankiplus_compact_summary, studiedCount, goalCards, streakShown)
             updateStartButton()
             androidx.core.view.ViewCompat.replaceAccessibilityAction(
                 deckPickerBinding.goalHeaderCard,
@@ -935,11 +939,6 @@ open class DeckPicker :
                     }.setNegativeButton(android.R.string.cancel, null)
                     .show()
                 true
-            }
-            deckPickerBinding.quizButton.setOnClickListener {
-                startActivity(
-                    android.content.Intent(this@DeckPicker, QuizActivity::class.java),
-                )
             }
             deckPickerBinding.startLearningButton.setOnClickListener { this@DeckPicker.openReviewer() }
         }
@@ -2593,6 +2592,103 @@ open class DeckPicker :
     override fun hideProgressBar() {
         super.hideProgressBar()
         if (::deckListAdapter.isInitialized) setDeckShimmerVisible(false)
+    }
+
+    /** Swipe right on a deck row to quiz it, swipe left for its options. The row snaps back after the action. */
+    private fun deckSwipeCallback() =
+        object : androidx.recyclerview.widget.ItemTouchHelper.SimpleCallback(
+            0,
+            androidx.recyclerview.widget.ItemTouchHelper.LEFT or androidx.recyclerview.widget.ItemTouchHelper.RIGHT,
+        ) {
+            private var armedPosition = -1
+            private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder,
+            ) = false
+
+            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder) = 0.35f
+
+            override fun onSwiped(
+                viewHolder: RecyclerView.ViewHolder,
+                direction: Int,
+            ) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+                val node = deckListAdapter.currentList.getOrNull(position)
+                deckListAdapter.notifyItemChanged(position)
+                armedPosition = -1
+                if (node == null) return
+                if (direction == androidx.recyclerview.widget.ItemTouchHelper.RIGHT) {
+                    startActivity(
+                        Intent(this@DeckPicker, QuizActivity::class.java)
+                            .putExtra(QuizActivity.EXTRA_DECK_NAME, node.fullDeckName),
+                    )
+                } else {
+                    viewModel.openDeckOptions(node.did)
+                }
+            }
+
+            override fun onChildDraw(
+                c: android.graphics.Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean,
+            ) {
+                val item = viewHolder.itemView
+                if (dX != 0f) {
+                    paint.color = getColor(if (dX > 0) R.color.ankiplus_primary_teal else R.color.ankiplus_slate)
+                    val rect =
+                        if (dX > 0) {
+                            android.graphics.RectF(item.left.toFloat(), item.top.toFloat(), item.left + dX, item.bottom.toFloat())
+                        } else {
+                            android.graphics.RectF(item.right + dX, item.top.toFloat(), item.right.toFloat(), item.bottom.toFloat())
+                        }
+                    val radius = 16.dp.toPx(this@DeckPicker).toFloat()
+                    c.drawRoundRect(rect, radius, radius, paint)
+                }
+                val position = viewHolder.bindingAdapterPosition
+                val passed = Math.abs(dX) > item.width * 0.35f
+                if (isCurrentlyActive && passed && armedPosition != position) {
+                    armedPosition = position
+                    item.performHapticFeedback(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            android.view.HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE
+                        } else {
+                            android.view.HapticFeedbackConstants.CLOCK_TICK
+                        },
+                    )
+                } else if (!passed && armedPosition == position) {
+                    armedPosition = -1
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
+        }
+
+    private var heroCollapsed = false
+
+    /** Collapses the GOAL | TODAY | STREAK card into a compact header while a long deck list is scrolled down. */
+    private fun updateHeroCollapse() {
+        val list = deckPickerBinding.decks
+        val offset = list.computeVerticalScrollOffset()
+        val hero = deckPickerBinding.goalHeaderCard
+        val spare = list.computeVerticalScrollRange() - list.computeVerticalScrollExtent()
+        val shouldCollapse =
+            if (heroCollapsed) {
+                offset > 0
+            } else {
+                offset > 48.dp.toPx(this) && spare > hero.height + 96.dp.toPx(this)
+            }
+        if (shouldCollapse == heroCollapsed) return
+        heroCollapsed = shouldCollapse
+        android.transition.TransitionManager.beginDelayedTransition(deckPickerBinding.root)
+        hero.isVisible = !shouldCollapse
+        deckPickerBinding.goalCompactRow.isVisible = shouldCollapse
     }
 
     /** Shows which deck START LEARNING opens, and how much is due in it. */
