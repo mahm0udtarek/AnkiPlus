@@ -29,6 +29,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnTouchListener
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewParent
 import android.view.WindowManager
@@ -49,6 +50,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultCallback
@@ -858,6 +860,18 @@ abstract class AbstractFlashcardViewer :
     private var swipeDownY = 0f
     private var swipeStartedInCard = false
     private var swipeDragging = false
+    private var swipeVerticalLocked = false
+
+    /** Shows the next interval on the swipe stamps, e.g. "Again · <1m". */
+    fun setSwipeIntervals(
+        again: String,
+        good: String,
+    ) {
+        findViewById<TextView>(R.id.stamp_again)?.text =
+            getString(R.string.ankiplus_stamp_with_interval, getString(R.string.ankiplus_again), again)
+        findViewById<TextView>(R.id.stamp_got_it)?.text =
+            getString(R.string.ankiplus_stamp_with_interval, getString(R.string.ankiplus_got_it), good)
+    }
 
     private fun setSwipeStamps(dx: Float) {
         val width = (cardFrame?.width ?: resources.displayMetrics.widthPixels).toFloat().coerceAtLeast(1f)
@@ -879,6 +893,7 @@ abstract class AbstractFlashcardViewer :
                 swipeDownX = ev.rawX
                 swipeDownY = ev.rawY
                 swipeDragging = false
+                swipeVerticalLocked = false
                 val loc = IntArray(2)
                 frame.getLocationOnScreen(loc)
                 swipeStartedInCard =
@@ -888,7 +903,13 @@ abstract class AbstractFlashcardViewer :
             MotionEvent.ACTION_MOVE -> {
                 val dx = ev.rawX - swipeDownX
                 val dy = ev.rawY - swipeDownY
-                if (!swipeDragging && swipeStartedInCard && Math.abs(dx) > 16f * resources.displayMetrics.density &&
+                // Once the finger scrolls vertically past the touch slop, this gesture is a scroll: never a swipe.
+                if (!swipeDragging && !swipeVerticalLocked &&
+                    Math.abs(dy) > ViewConfiguration.get(this).scaledTouchSlop && Math.abs(dy) > Math.abs(dx)
+                ) {
+                    swipeVerticalLocked = true
+                }
+                if (!swipeDragging && !swipeVerticalLocked && swipeStartedInCard && Math.abs(dx) > 16f * resources.displayMetrics.density &&
                     Math.abs(dx) > Math.abs(dy) * 1.5f
                 ) {
                     swipeDragging = true
