@@ -24,7 +24,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -59,7 +60,11 @@ fun AnswerArea(
     fun background(default: Color) = if (useThemeColors) colorScheme.primaryContainer else default
 
     fun content(default: Color) = if (useThemeColors) colorScheme.onPrimaryContainer else default
-    val compactHeight = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
+    val windowHeight = with(density) { windowInfo.containerSize.height.toDp() }
+    // A window which has not been laid out yet reports 0: treat it as a normal window.
+    val compactHeight = windowHeight > 0.dp && windowHeight < COMPACT_HEIGHT_DP.dp
     Box(
         modifier = modifier.fillMaxWidth().relativeHeight(buttonsHeightPercentage, compactHeight),
         propagateMinConstraints = true,
