@@ -21,7 +21,6 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -37,6 +36,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.ichi2.anki.CollectionManager.withCol
+import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.utils.openInputStreamSafe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -632,7 +632,7 @@ class QuizActivity : AppCompatActivity() {
                 override fun onFinish() {
                     examTimer = null
                     if (isFinishing || isDestroyed) return
-                    Toast.makeText(this@QuizActivity, R.string.ankiplus_quiz_time_up, Toast.LENGTH_SHORT).show()
+                    showThemedToast(this@QuizActivity, R.string.ankiplus_quiz_time_up, true)
                     index = order.size
                     show()
                 }
@@ -1518,9 +1518,9 @@ class QuizActivity : AppCompatActivity() {
             if (added) {
                 addToDeckButton.isEnabled = false
                 addToDeckButton.alpha = 0.5f
-                Toast.makeText(this@QuizActivity, getString(R.string.ankiplus_quiz_add_to_deck_done, deckName), Toast.LENGTH_SHORT).show()
+                showThemedToast(this@QuizActivity, getString(R.string.ankiplus_quiz_add_to_deck_done, deckName), true)
             } else {
-                Toast.makeText(this@QuizActivity, R.string.ankiplus_quiz_add_to_deck_failed, Toast.LENGTH_SHORT).show()
+                showThemedToast(this@QuizActivity, R.string.ankiplus_quiz_add_to_deck_failed, true)
             }
         }
     }
