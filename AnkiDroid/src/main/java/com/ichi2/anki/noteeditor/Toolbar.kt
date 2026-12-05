@@ -36,6 +36,7 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
+import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
 import com.ichi2.anki.common.preferences.sharedPrefs
@@ -96,7 +97,7 @@ class Toolbar : FrameLayout {
         stringPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 textSize = 24.dp.toPx(context).toFloat()
-                color = Color.BLACK
+                color = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
                 textAlign = Paint.Align.CENTER
             }
         toolbar = findViewById(R.id.editor_toolbar_internal)
