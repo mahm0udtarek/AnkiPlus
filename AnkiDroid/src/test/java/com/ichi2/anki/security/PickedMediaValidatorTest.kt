@@ -33,7 +33,7 @@ class PickedMediaValidatorTest {
     fun `a traversal out of the cache into the app's storage is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/app/private/com.ichi2.ankiplus/cache/../../databases/collection.anki2",
+                "/app/private/com.ichi2.ankiplus/cache/../databases/collection.anki2",
                 privateRoots,
             ),
         )
