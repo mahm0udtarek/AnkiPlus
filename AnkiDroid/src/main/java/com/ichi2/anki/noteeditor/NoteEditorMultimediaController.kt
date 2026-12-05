@@ -27,8 +27,8 @@ import com.ichi2.anki.multimedia.MultimediaViewModel
 import com.ichi2.anki.multimediacard.fields.EFieldType
 import com.ichi2.anki.multimediacard.fields.IField
 import com.ichi2.anki.multimediacard.impl.MultimediaEditableNote
-import com.ichi2.anki.servicelayer.NoteService
 import com.ichi2.anki.security.PickedMediaValidator
+import com.ichi2.anki.servicelayer.NoteService
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.withProgress
 import com.ichi2.utils.ContentResolverUtil
