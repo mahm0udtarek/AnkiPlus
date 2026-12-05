@@ -353,7 +353,7 @@ object ImportUtils {
                             appendLine(DebugInfoService.getDebugInfo(activity))
                         }
 
-                    appContext.copyToClipboard(TruncatedString.from(stringToCopy))
+                    appContext.copyToClipboard(TruncatedString.from(LogScrubber.scrub(activity, stringToCopy)))
                 }
 
             Timber.d("showImportUnsuccessfulDialog() message %s", failure.humanReadableMessage)
