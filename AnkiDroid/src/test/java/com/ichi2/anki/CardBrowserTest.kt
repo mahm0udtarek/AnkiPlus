@@ -1090,18 +1090,18 @@ class CardBrowserTest : RobolectricTest() {
             cardBrowser.viewModel.setTruncated(false)
             advanceRobolectricLooper()
 
-            // Testing whether each card is expanded and not ellipsized
+            // AnkiPlus: rows stay capped at two lines even when the truncate option is off
             for (row in cardBrowser.getVisibleRows()) {
                 val column1 = row.columnViews[0]
                 val column2 = row.columnViews[1]
 
-                // Testing expansion
-                assertThat("column 1 max lines", column1.maxLines, equalTo(Integer.MAX_VALUE))
-                assertThat("column 2 max lines", column2.maxLines, equalTo(Integer.MAX_VALUE))
+                // Testing the always-on cap
+                assertThat("column 1 max lines", column1.maxLines, equalTo(LINES_VISIBLE_WHEN_COLLAPSED))
+                assertThat("column 2 max lines", column2.maxLines, equalTo(LINES_VISIBLE_WHEN_COLLAPSED))
 
-                // Testing not ellipsized
-                assertThat("column 1 ellipsize", column1.ellipsize, nullValue())
-                assertThat("column 2 ellipsize", column2.ellipsize, nullValue())
+                // Testing ellipses
+                assertThat("column 1 ellipsize", column1.ellipsize, equalTo(TextUtils.TruncateAt.END))
+                assertThat("column 2 ellipsize", column2.ellipsize, equalTo(TextUtils.TruncateAt.END))
             }
         }
 
