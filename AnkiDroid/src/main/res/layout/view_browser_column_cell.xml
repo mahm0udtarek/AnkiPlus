@@ -7,6 +7,8 @@
     android:breakStrategy="simple"
     android:paddingStart="4dp"
     android:paddingEnd="4dp"
-    android:paddingVertical="1dp"
+    android:paddingVertical="12dp"
+    android:maxLines="2"
+    android:ellipsize="end"
     android:layout_gravity="top"
 />
