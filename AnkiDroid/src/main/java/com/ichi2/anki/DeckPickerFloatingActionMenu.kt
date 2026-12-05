@@ -197,15 +197,17 @@ class DeckPickerFloatingActionMenu(
     private fun View.animateClose(
         offset: Float,
         duration: Long,
-    ) = entryViews(this)
-        .map {
-            it
-                .animate()
-                .alpha(0f)
-                .translationY(offset)
-                .setDuration(duration)
-        }
-        .first()
+    ) = entryViews(this).map { animateEntry(it, offset, duration) }.first()
+
+    private fun animateEntry(
+        view: View,
+        offset: Float,
+        duration: Long,
+    ) = view
+        .animate()
+        .alpha(0f)
+        .translationY(offset)
+        .setDuration(duration)
 
     fun showFloatingActionButton() {
         if (!binding.fabMain.isShown) {
