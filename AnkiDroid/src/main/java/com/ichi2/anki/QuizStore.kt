@@ -42,6 +42,13 @@ class QuizStore(
 
     private fun clean(s: String) = s.replace('\n', ' ').replace('\r', ' ').trim()
 
+    /**
+     * Ids are produced by [save] and look like `q1723051234567`. Anything else is refused: an id
+     * is turned into a file name, so an id carrying a path separator or `..` would otherwise let
+     * a caller read or write outside the quiz directory.
+     */
+    private fun isValidId(id: String) = VALID_ID.matches(id)
+
     private fun write(m: Meta) {
         dir.mkdirs()
         val sb = StringBuilder()
@@ -54,6 +61,7 @@ class QuizStore(
     }
 
     fun meta(id: String): Meta? {
+        if (!isValidId(id)) return null
         val f = metaFile(id)
         if (!f.isFile) return null
         var name = id
@@ -118,7 +126,10 @@ class QuizStore(
         return id
     }
 
-    fun loadText(id: String): String? = textFile(id).takeIf { it.isFile }?.readText(Charsets.UTF_8)
+    fun loadText(id: String): String? {
+        if (!isValidId(id)) return null
+        return textFile(id).takeIf { it.isFile }?.readText(Charsets.UTF_8)
+    }
 
     /** Saves one answer. Answering the last question also adds the finished run to the score history. */
     fun recordAnswer(
@@ -127,6 +138,7 @@ class QuizStore(
         correct: Boolean,
         now: Long = TimeManager.time.intTimeMS(),
     ) {
+        if (!isValidId(id)) return
         val m = meta(id) ?: return
         if (index < 0 || index >= m.total || index > m.results.length) return
         val updated = m.copy(results = m.results.take(index) + (if (correct) '1' else '0'))
@@ -139,12 +151,14 @@ class QuizStore(
         id: String,
         flagged: Set<Int>,
     ) {
+        if (!isValidId(id)) return
         val m = meta(id) ?: return
         write(m.copy(flagged = flagged.filter { it in 0 until m.total }.toSet()))
     }
 
     /** Forget the answers so the quiz starts again from question 1. The score history stays. */
     fun reset(id: String) {
+        if (!isValidId(id)) return
         val m = meta(id) ?: return
         write(m.copy(results = ""))
     }
@@ -153,6 +167,7 @@ class QuizStore(
         id: String,
         newName: String,
     ) {
+        if (!isValidId(id)) return
         val m = meta(id) ?: return
         val clean = clean(newName)
         if (clean.isEmpty()) return
@@ -164,7 +179,10 @@ class QuizStore(
     }
 
     fun delete(id: String) {
+        if (!isValidId(id)) return
         textFile(id).delete()
         metaFile(id).delete()
     }
 }
+
+private val VALID_ID = Regex("^q\\d{1,20}$")

@@ -99,4 +99,21 @@ class QuizStoreTest {
         val id = store.save("اختبار الأحياء", "t", 1)
         assertEquals("اختبار الأحياء", QuizStore(dir).meta(id)!!.name)
     }
+
+    @Test
+    fun `an id that is not a quiz id cannot reach the file system`() {
+        val id = store.save("Q", "t", 1)
+        // Ids come from the quiz list, but one arriving from anywhere else must not become a path.
+        assertNull(store.meta("../../databases/collection"))
+        assertNull(store.loadText("../../databases/collection"))
+        assertNull(store.meta("q1/../../x"))
+        store.recordAnswer("../evil", 0, true)
+        store.setFlags("../evil", setOf(0))
+        store.reset("../evil")
+        store.rename("../evil", "x")
+        store.delete("../evil")
+        assertNull(store.meta(".."))
+        // The real quiz is untouched.
+        assertEquals("Q", store.meta(id)!!.name)
+    }
 }
