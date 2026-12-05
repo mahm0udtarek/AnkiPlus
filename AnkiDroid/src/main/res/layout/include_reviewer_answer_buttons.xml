@@ -53,8 +53,9 @@
             android:id="@+id/ease_buttons"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/ankiplus_dock_bg"
             android:visibility="gone"
             android:focusable="false"
@@ -159,18 +160,20 @@
             android:id="@+id/flashcard_layout_flip"
             android:layout_width="match_parent"
             android:layout_height="?minTouchTargetSize"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:orientation="vertical"
             android:focusable="true"
             android:background="@drawable/ankiplus_show_answer_pill"
-            tools:visibility="visible"
-            android:theme="@style/HardButton">
+            tools:visibility="visible">
 
             <com.ichi2.ui.FixedTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:textColor="@color/ankiplus_primary_teal"
-                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/show_answer"
                 style="@style/FooterButton" />
         </FrameLayout>
