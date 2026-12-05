@@ -27,6 +27,8 @@ class QuizStore(
         val total: Int,
         val results: String,
         val history: List<Run>,
+        /** Zero based indexes of the questions the user flagged for review. */
+        val flagged: Set<Int> = emptySet(),
     ) {
         val answered get() = results.length
         val inProgress get() = results.isNotEmpty() && results.length < total
@@ -46,6 +48,7 @@ class QuizStore(
         sb.append("name=${clean(m.name)}\n")
         sb.append("total=${m.total}\n")
         sb.append("results=${m.results}\n")
+        if (m.flagged.isNotEmpty()) sb.append("flags=${m.flagged.sorted().joinToString(",")}\n")
         m.history.forEach { sb.append("run=${it.time},${it.score},${it.total}\n") }
         metaFile(m.id).writeText(sb.toString(), Charsets.UTF_8)
     }
@@ -57,6 +60,7 @@ class QuizStore(
         var total = 0
         var results = ""
         val runs = ArrayList<Run>()
+        var flagged = emptySet<Int>()
         f.readLines(Charsets.UTF_8).forEach { line ->
             val key = line.substringBefore('=')
             val v = line.substringAfter('=', "")
@@ -64,6 +68,7 @@ class QuizStore(
                 "name" -> name = v
                 "total" -> total = v.toIntOrNull() ?: 0
                 "results" -> results = v.filter { it == '0' || it == '1' }
+                "flags" -> flagged = v.split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
                 "run" -> {
                     val p = v.split(',')
                     if (p.size == 3) {
@@ -75,7 +80,7 @@ class QuizStore(
                 }
             }
         }
-        return Meta(id, name, total, results.take(total), runs)
+        return Meta(id, name, total, results.take(total), runs, flagged.filter { it in 0 until total }.toSet())
     }
 
     /** Most recently used first. */
@@ -127,6 +132,15 @@ class QuizStore(
         val updated = m.copy(results = m.results.take(index) + (if (correct) '1' else '0'))
         val completed = updated.results.length == updated.total && index == updated.total - 1
         write(if (completed) updated.copy(history = (updated.history + Run(now, updated.score, updated.total)).takeLast(50)) else updated)
+    }
+
+    /** Saves which questions are flagged for review. */
+    fun setFlags(
+        id: String,
+        flagged: Set<Int>,
+    ) {
+        val m = meta(id) ?: return
+        write(m.copy(flagged = flagged.filter { it in 0 until m.total }.toSet()))
     }
 
     /** Forget the answers so the quiz starts again from question 1. The score history stays. */
