@@ -38,19 +38,21 @@ object PickedMediaValidator {
         val raw = path?.trim().orEmpty()
         if (raw.isEmpty()) return false
         if (raw.contains('\u0000')) return true
-        val candidate = try {
-            File(raw).canonicalFile
-        } catch (e: IOException) {
-            return true
-        } catch (e: SecurityException) {
-            return true
-        }
-        return privateRoots.any { root ->
-            val canonicalRoot = try {
-                root.canonicalFile
+        val candidate =
+            try {
+                File(raw).canonicalFile
             } catch (e: IOException) {
-                return@any false
+                return true
+            } catch (e: SecurityException) {
+                return true
             }
+        return privateRoots.any { root ->
+            val canonicalRoot =
+                try {
+                    root.canonicalFile
+                } catch (e: IOException) {
+                    return@any false
+                }
             candidate.path == canonicalRoot.path ||
                 candidate.path.startsWith(canonicalRoot.path + File.separator)
         }
