@@ -112,7 +112,6 @@ import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.ui.TransitionDirection
 import com.ichi2.anki.common.utils.HashUtil.hashSetInit
 import com.ichi2.anki.common.utils.android.HandlerUtils.newHandler
-import com.ichi2.anki.common.utils.android.getResFromAttr
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.common.utils.ext.showIntervalsOnButtons
 import com.ichi2.anki.compat.CompatHelper.Companion.resolveActivityCompat
@@ -182,7 +181,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
 import java.util.function.Consumer
 import java.util.function.Function
 import kotlin.math.abs
-import com.ichi2.anki.common.android.R as CommonR
 
 abstract class AbstractFlashcardViewer :
     NavigationDrawerActivity(),
@@ -1157,9 +1155,8 @@ abstract class AbstractFlashcardViewer :
                 }
             }
         }
-        if (animationEnabled()) {
-            flipCardLayout?.setBackgroundResource(getResFromAttr(this, CommonR.attr.answerButtonRippleRef))
-        }
+        // Show answer keeps its AnkiPlus pill drawable: the theme's answer-button ripple used to be
+        // applied here at runtime and replaced the pill with the legacy brown button.
         if (!buttonHeightSet && relativeButtonSize != 100) {
             val params = flipCardLayout!!.layoutParams
             params.height = params.height * relativeButtonSize / 100
