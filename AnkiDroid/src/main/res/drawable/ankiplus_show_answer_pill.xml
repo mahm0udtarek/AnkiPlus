@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Floating pill: 24dp radius, surface fill and 1.5dp teal border, inset 16dp from each side and 12dp from
-     the bottom. It is drawn inside the button bounds: the view keeps its full size, so the reviewer's
+<!-- Floating pill: 24dp radius, surface fill and 1.5dp teal border, inset 16dp from each side, the same footprint as
+     the ease dock. It is drawn inside the button bounds: the view keeps its full size, so the reviewer's
      inset bands still map taps to the button. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:bottom="12dp"
         android:left="16dp"
         android:right="16dp">
         <shape android:shape="rectangle">
