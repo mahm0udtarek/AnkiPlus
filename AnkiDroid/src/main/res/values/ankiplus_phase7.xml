@@ -20,4 +20,5 @@
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
     </style>
+    <color name="ankiplus_html_icon">#475569</color>
 </resources>
