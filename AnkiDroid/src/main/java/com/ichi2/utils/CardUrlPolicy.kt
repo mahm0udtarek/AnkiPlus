@@ -32,18 +32,20 @@ object CardUrlPolicy {
         allowedDir: File,
     ): Boolean {
         val path = fileUrlPath(url) ?: return false
-        val allowed = try {
-            allowedDir.canonicalFile
-        } catch (e: IOException) {
-            return false
-        }
-        val candidate = try {
-            File(path).canonicalFile
-        } catch (e: IOException) {
-            return false
-        } catch (e: SecurityException) {
-            return false
-        }
+        val allowed =
+            try {
+                allowedDir.canonicalFile
+            } catch (e: IOException) {
+                return false
+            }
+        val candidate =
+            try {
+                File(path).canonicalFile
+            } catch (e: IOException) {
+                return false
+            } catch (e: SecurityException) {
+                return false
+            }
         return candidate.path == allowed.path || candidate.path.startsWith(allowed.path + File.separator)
     }
 
