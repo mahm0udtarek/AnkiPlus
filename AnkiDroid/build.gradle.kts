@@ -821,6 +821,8 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.commons.io) // FileUtils.contentEquals
     implementation(libs.okhttp)
+    // PDF text extraction for the AI study generator. Only loaded when a PDF is opened.
+    implementation(libs.pdfbox.android)
     implementation(libs.slf4j.api)
     implementation(libs.jakewharton.timber)
     implementation(libs.jsoup)
