@@ -491,6 +491,7 @@ class QuizActivity : AppCompatActivity() {
         var limit = 10
         var timed = false
         val counts = listOf(10, 20, 50, Int.MAX_VALUE)
+
         fun sectionLabel(text: String) =
             TextView(this).apply {
                 this.text = text
@@ -742,6 +743,7 @@ class QuizActivity : AppCompatActivity() {
                             topMargin = dp(10)
                         }
                 }
+
             fun quickChip(
                 text: String,
                 indexes: List<Int>,
@@ -1225,7 +1227,6 @@ class QuizActivity : AppCompatActivity() {
     private fun isAnswered(i: Int): Boolean =
         outcomes.containsKey(i) || (!retrying && savedId?.let { id -> i < (store.meta(id)?.answered ?: 0) } == true)
 
-    /** Puts the pinned bar into its answered state: the main action becomes Next, or Finish on the last question. */
     /** Live session stats for the bar once an answer is checked: the banner above already says right or wrong. */
     private fun statsText(): String {
         val id = savedId
@@ -1585,7 +1586,15 @@ class QuizActivity : AppCompatActivity() {
         val outcome =
             outcomes[index] ?: run {
                 val id = savedId
-                if (retrying || id == null) null else store.meta(id)?.results?.getOrNull(index)?.let { it == '1' }
+                if (retrying || id == null) {
+                    null
+                } else {
+                    store
+                        .meta(id)
+                        ?.results
+                        ?.getOrNull(index)
+                        ?.let { it == '1' }
+                }
             }
         outcome?.let { showFeedback(q, it) }
         bar.visibility = View.VISIBLE
