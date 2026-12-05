@@ -54,6 +54,19 @@ class DeckPickerFloatingActionMenu(
 
     private var pendingMenuReset = false
 
+    /** Each speed-dial entry is a label chip plus a mini FAB drawn in one straight column; they move together. */
+    private fun entryViews(chip: View): List<View> =
+        listOf(
+            chip,
+            when (chip.id) {
+                binding.addSharedButton.id -> binding.miniAddShared
+                binding.addFilteredDeckButton.id -> binding.miniAddFilteredDeck
+                else -> binding.miniAddDeck
+            },
+        )
+
+    private fun View.setEntryVisibility(visibility: Int) = entryViews(this).forEach { it.visibility = visibility }
+
     @Suppress("unused")
     val isFragmented: Boolean
         get() = studyOptionsFrame != null
@@ -71,9 +84,9 @@ class DeckPickerFloatingActionMenu(
 
         if (deckPicker.animationEnabled()) {
             // Show with animation
-            binding.addSharedButton.visibility = View.VISIBLE
-            binding.addDeckButton.visibility = View.VISIBLE
-            binding.addFilteredDeckButton.visibility = View.VISIBLE
+            binding.addSharedButton.setEntryVisibility(View.VISIBLE)
+            binding.addDeckButton.setEntryVisibility(View.VISIBLE)
+            binding.addFilteredDeckButton.setEntryVisibility(View.VISIBLE)
             binding.fabBGLayout.visibility = View.VISIBLE
             binding.fabMain.backgroundTintList = ColorStateList.valueOf(fabPressedColor)
             binding.fabMain.setIconResource(addNoteIcon)
@@ -83,25 +96,25 @@ class DeckPickerFloatingActionMenu(
                 // Dismissal listeners must not run when these opening animations finish.
                 addDeckButton.animate().setListener(null)
                 addFilteredDeckButton.animate().setListener(null)
-                addSharedButton.animate().translationY(0f).duration = 100
-                addDeckButton.animate().translationY(0f).duration = 70
-                addFilteredDeckButton.animate().translationY(0f).duration = 100
-                addSharedButton.animate().alpha(1f).duration = 100
-                addDeckButton.animate().alpha(1f).duration = 70
-                addFilteredDeckButton.animate().alpha(1f).duration = 100
+                entryViews(addSharedButton).forEach { it.animate().translationY(0f).duration = 100 }
+                entryViews(addDeckButton).forEach { it.animate().translationY(0f).duration = 70 }
+                entryViews(addFilteredDeckButton).forEach { it.animate().translationY(0f).duration = 100 }
+                entryViews(addSharedButton).forEach { it.animate().alpha(1f).duration = 100 }
+                entryViews(addDeckButton).forEach { it.animate().alpha(1f).duration = 70 }
+                entryViews(addFilteredDeckButton).forEach { it.animate().alpha(1f).duration = 100 }
             }
         } else {
             // Show without animation
-            binding.addSharedButton.visibility = View.VISIBLE
-            binding.addDeckButton.visibility = View.VISIBLE
-            binding.addFilteredDeckButton.visibility = View.VISIBLE
+            binding.addSharedButton.setEntryVisibility(View.VISIBLE)
+            binding.addDeckButton.setEntryVisibility(View.VISIBLE)
+            binding.addFilteredDeckButton.setEntryVisibility(View.VISIBLE)
             binding.fabBGLayout.visibility = View.VISIBLE
-            binding.addSharedButton.alpha = 1f
-            binding.addDeckButton.alpha = 1f
-            binding.addFilteredDeckButton.alpha = 1f
-            binding.addSharedButton.translationY = 0f
-            binding.addDeckButton.translationY = 0f
-            binding.addFilteredDeckButton.translationY = 0f
+            entryViews(binding.addSharedButton).forEach { it.alpha = 1f }
+            entryViews(binding.addDeckButton).forEach { it.alpha = 1f }
+            entryViews(binding.addFilteredDeckButton).forEach { it.alpha = 1f }
+            entryViews(binding.addSharedButton).forEach { it.translationY = 0f }
+            entryViews(binding.addDeckButton).forEach { it.translationY = 0f }
+            entryViews(binding.addFilteredDeckButton).forEach { it.translationY = 0f }
             binding.fabMain.isExtended = true
 
             // During without animation maintain the original color of FAB
@@ -151,9 +164,9 @@ class DeckPickerFloatingActionMenu(
             fabMain.setIconResource(addWhiteIcon)
 
             if (!animate) {
-                addSharedButton.animate().cancel()
-                addDeckButton.animate().cancel()
-                addFilteredDeckButton.animate().cancel()
+                entryViews(addSharedButton).forEach { it.animate().cancel() }
+                entryViews(addDeckButton).forEach { it.animate().cancel() }
+                entryViews(addFilteredDeckButton).forEach { it.animate().cancel() }
                 hideMenuButtons()
                 fabMain.isExtended = false
                 return
@@ -176,18 +189,17 @@ class DeckPickerFloatingActionMenu(
 
     private fun hideMenuButtons() =
         with(binding) {
-            addSharedButton.visibility = View.GONE
-            addDeckButton.visibility = View.GONE
-            addFilteredDeckButton.visibility = View.GONE
+            addSharedButton.setEntryVisibility(View.GONE)
+            addDeckButton.setEntryVisibility(View.GONE)
+            addFilteredDeckButton.setEntryVisibility(View.GONE)
         }
 
     private fun View.animateClose(
         offset: Float,
         duration: Long,
-    ) = animate()
-        .alpha(0f)
-        .translationY(offset)
-        .setDuration(duration)
+    ) = entryViews(this)
+        .map { it.animate().alpha(0f).translationY(offset).setDuration(duration) }
+        .first()
 
     fun showFloatingActionButton() {
         if (!binding.fabMain.isShown) {
@@ -293,6 +305,7 @@ class DeckPickerFloatingActionMenu(
             }
         setCreateDeckButtonLabel()
         binding.addDeckButton.setOnClickListener(addDeckListener)
+        binding.miniAddDeck.setOnClickListener(addDeckListener)
 
         // Enable keyboard activation for Enter/DPAD_CENTER keys
         val addDeckKeyListener =
@@ -311,6 +324,7 @@ class DeckPickerFloatingActionMenu(
                 }
             }
         binding.addFilteredDeckButton.setOnClickListener(addFilteredDeckListener)
+        binding.miniAddFilteredDeck.setOnClickListener(addFilteredDeckListener)
 
         // Enable keyboard activation for Enter/DPAD_CENTER keys
         val addFilteredDeckKeyListener =
@@ -330,6 +344,7 @@ class DeckPickerFloatingActionMenu(
                 }
             }
         binding.addSharedButton.setOnClickListener(addSharedListener)
+        binding.miniAddShared.setOnClickListener(addSharedListener)
 
         // Enable keyboard activation for Enter/DPAD_CENTER keys
         val addSharedKeyListener =
