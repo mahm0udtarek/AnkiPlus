@@ -188,6 +188,7 @@ abstract class CardViewerFragment(
             nightMode = Themes.isNightTheme,
         )
 
+    @Suppress("DEPRECATION") // allowFileAccessFromFileURLs and allowUniversalAccessFromFileURLs
     private fun setupWebView(savedInstanceState: Bundle?) {
         with(webViewLayout) {
             setWebViewClient(onCreateWebViewClient(savedInstanceState))
