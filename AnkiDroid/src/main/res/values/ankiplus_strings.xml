@@ -72,7 +72,6 @@
     <string name="ankiplus_quiz_select_n">Select %1$d answers (%2$d/%1$d selected)</string>
     <string name="ankiplus_quiz_select_one">Select one answer</string>
     <string name="ankiplus_quiz_ready_check">Ready to check</string>
-    <string name="ankiplus_quiz_incorrect_short">Not quite</string>
     <string name="ankiplus_quiz_retry_missed">Retry missed questions</string>
     <string name="ankiplus_quiz_make_cards">Create flashcards from missed questions</string>
     <string name="ankiplus_quiz_make_cards_confirm">Add %1$d cards to the Anki deck \"%2$s\"? This writes to your collection.</string>
