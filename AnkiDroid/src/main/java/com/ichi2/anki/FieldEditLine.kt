@@ -44,14 +44,17 @@ class FieldEditLine : FrameLayout {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             binding.editText.id = generateViewId()
             binding.toggleSticky.id = generateViewId()
+            binding.htmlButton.id = generateViewId()
             binding.mediaButton.id = generateViewId()
             binding.expandButton.id = generateViewId()
             binding.editText.nextFocusForwardId = binding.toggleSticky.id
-            binding.toggleSticky.nextFocusForwardId = binding.mediaButton.id
+            binding.toggleSticky.nextFocusForwardId = binding.htmlButton.id
+            binding.htmlButton.nextFocusForwardId = binding.mediaButton.id
             binding.mediaButton.nextFocusForwardId = binding.expandButton.id
             ConstraintSet().apply {
                 clone(binding.constraintLayout)
-                connect(binding.toggleSticky.id, ConstraintSet.END, binding.mediaButton.id, ConstraintSet.START)
+                connect(binding.toggleSticky.id, ConstraintSet.END, binding.htmlButton.id, ConstraintSet.START)
+                connect(binding.htmlButton.id, ConstraintSet.END, binding.mediaButton.id, ConstraintSet.START)
                 connect(binding.mediaButton.id, ConstraintSet.END, binding.expandButton.id, ConstraintSet.START)
                 applyTo(binding.constraintLayout)
             }
@@ -59,6 +62,11 @@ class FieldEditLine : FrameLayout {
         setExpanderBackgroundImage()
         binding.expandButton.setOnClickListener { toggleExpansionState() }
         binding.editText.init()
+        binding.htmlButton.setOnClickListener {
+            val raw = binding.editText.toggleRawHtml()
+            binding.htmlButton.alpha = if (raw) 1f else 0.6f
+            binding.htmlButton.isSelected = raw
+        }
         binding.label.setPaddingRelative(getDensityAdjustedValue(context, 3.4f).toInt(), 0, 0, 0)
     }
 
