@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -58,8 +59,9 @@ fun AnswerArea(
     fun background(default: Color) = if (useThemeColors) colorScheme.primaryContainer else default
 
     fun content(default: Color) = if (useThemeColors) colorScheme.onPrimaryContainer else default
+    val compactHeight = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
     Box(
-        modifier = modifier.fillMaxWidth().relativeHeight(buttonsHeightPercentage),
+        modifier = modifier.fillMaxWidth().relativeHeight(buttonsHeightPercentage, compactHeight),
         propagateMinConstraints = true,
     ) {
         Row(
@@ -164,16 +166,43 @@ private fun AnswerButton(
     }
 }
 
-private fun Modifier.relativeHeight(percentage: Int): Modifier {
-    if (percentage <= 100) return this
-    return layout { measurable, constraints ->
+/** Window height in dp below which the reviewer counts as a short window: landscape, split-screen. */
+internal const val COMPACT_HEIGHT_DP = 480
+
+/** Share of the available height the ease dock may take in a short window; the card keeps the rest. */
+private const val COMPACT_DOCK_SHARE = 0.55f
+
+/**
+ * Height in pixels of the ease dock.
+ *
+ * The user may ask for a dock taller than the buttons themselves. In a short window that would eat
+ * the space the card needs, so the dock is capped to [COMPACT_DOCK_SHARE] of the available height
+ * and never shrinks below the buttons' own height.
+ */
+internal fun dockHeight(
+    intrinsicHeight: Int,
+    availableHeight: Int,
+    percentage: Int,
+    compactHeight: Boolean,
+): Int {
+    val requested = if (percentage <= 100) intrinsicHeight else intrinsicHeight * percentage / 100
+    if (!compactHeight) return requested
+    val cap = (availableHeight * COMPACT_DOCK_SHARE).toInt()
+    return if (cap >= intrinsicHeight) minOf(requested, cap) else requested
+}
+
+private fun Modifier.relativeHeight(
+    percentage: Int,
+    compactHeight: Boolean,
+): Modifier =
+    layout { measurable, constraints ->
+        val intrinsic = measurable.minIntrinsicHeight(constraints.maxWidth)
         val height =
-            (measurable.minIntrinsicHeight(constraints.maxWidth) * percentage / 100)
+            dockHeight(intrinsic, constraints.maxHeight, percentage, compactHeight)
                 .coerceIn(constraints.minHeight, constraints.maxHeight)
         val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
-}
 
 private fun Modifier.invisibleIf(invisible: Boolean): Modifier {
     if (!invisible) return this
