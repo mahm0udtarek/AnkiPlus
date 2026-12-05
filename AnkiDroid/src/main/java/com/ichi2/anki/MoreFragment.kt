@@ -112,6 +112,7 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
      */
     private fun setupQuickConfig() {
         val goalPrefs = requireContext().getSharedPreferences("ankiplus_streak", Context.MODE_PRIVATE)
+
         fun goal() = goalPrefs.getInt("goal", DEFAULT_GOAL).coerceAtLeast(1)
 
         fun show() {
