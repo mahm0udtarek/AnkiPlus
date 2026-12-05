@@ -158,6 +158,7 @@ import com.ichi2.anki.utils.ext.isTouchWithinBounds
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.themes.Themes
 import com.ichi2.ui.FixedEditText
+import com.ichi2.utils.CardUrlPolicy
 import com.ichi2.utils.Stopwatch
 import com.ichi2.utils.isBlockedCardScheme
 import com.ichi2.utils.message
@@ -1240,6 +1241,10 @@ abstract class AbstractFlashcardViewer :
                     loadWithOverviewMode = true
                     javaScriptEnabled = true
                     allowFileAccess = true
+                    // Cards only read media; keep every cross-origin file and content read off.
+                    allowContentAccess = false
+                    allowFileAccessFromFileURLs = false
+                    allowUniversalAccessFromFileURLs = false
                     // enable dom storage so that sessionStorage & localStorage can be used in webview
                     domStorageEnabled = true
                     // the cards are served over https, but their templates may use http:// resources, like scripts
@@ -2700,8 +2705,17 @@ abstract class AbstractFlashcardViewer :
                 showDialogFragment(TtsVoicesDialogFragment())
                 return true
             }
-            if (url.startsWith("file") || url.startsWith("data:")) {
-                return false // Let the webview load files, i.e. local images.
+            if (CardUrlPolicy.isInlineDataUrl(url)) {
+                return false // Inline content: it never touches the file system.
+            }
+            if (CardUrlPolicy.isFileUrl(url)) {
+                // Cards load their own media over file:// URLs, but a card must not be able to
+                // point the reviewer at any other file on the device.
+                val allowed = CardUrlPolicy.isFileUrlAllowed(url, resourceHandler.mediaDirectory)
+                if (!allowed) {
+                    Timber.w("Blocked card navigation to a file outside the media directory")
+                }
+                return !allowed
             }
             if (url.startsWith("typechangetext:")) {
                 // Store the text the javascript has sent us…
