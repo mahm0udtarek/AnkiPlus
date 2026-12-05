@@ -28,6 +28,7 @@ import com.ichi2.anki.multimediacard.fields.EFieldType
 import com.ichi2.anki.multimediacard.fields.IField
 import com.ichi2.anki.multimediacard.impl.MultimediaEditableNote
 import com.ichi2.anki.servicelayer.NoteService
+import com.ichi2.anki.security.PickedMediaValidator
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.withProgress
 import com.ichi2.utils.ContentResolverUtil
@@ -172,7 +173,26 @@ internal class NoteEditorMultimediaController(
     private fun copyUriToInternalCache(uri: Uri): String? {
         return try {
             val context = fragment.requireContext()
+            if (PickedMediaValidator.isInsidePrivateStorage(uri.path, privateStorageRoots(context))) {
+                // Do not log the path: it is attacker-controlled and warn logs are reported to ACRA.
+                Timber.w("Rejected media pick that points inside AnkiPlus's own private storage")
+                return null
+            }
             val inputStream = context.contentResolver.openInputStreamSafe(uri) ?: return null
+            val buffered = inputStream.buffered()
+            val header = ByteArray(PickedMediaValidator.HEADER_SIZE)
+            var headerBytes = 0
+            while (headerBytes < header.size) {
+                val read = buffered.read(header, headerBytes, header.size - headerBytes)
+                if (read <= 0) break
+                headerBytes += read
+            }
+            if (PickedMediaValidator.sniffImageType(header.copyOf(headerBytes)) == null) {
+                // The provider's MIME type is a claim; the leading bytes are the evidence.
+                Timber.w("Rejected media pick: the file is not a recognised image")
+                buffered.close()
+                return null
+            }
 
             val fileName = ContentResolverUtil.getFileName(context.contentResolver, uri)
             val cacheDir = context.cacheDir
@@ -184,11 +204,13 @@ internal class NoteEditorMultimediaController(
             if (!canonicalDestFile.path.startsWith(canonicalCacheDir.path)) {
                 // Do not log the name: it is attacker-controlled and warn logs are reported to ACRA.
                 Timber.w("Rejected path due to directory traversal risk")
+                buffered.close()
                 return null
             }
 
             destFile.outputStream().use { output ->
-                inputStream.copyTo(output)
+                output.write(header, 0, headerBytes)
+                buffered.copyTo(output)
             }
 
             Timber.d("copyUriToInternalCache() copied to ${destFile.absolutePath}")
@@ -198,6 +220,16 @@ internal class NoteEditorMultimediaController(
             null
         }
     }
+
+    /** Directories that belong to AnkiPlus itself: media picked from here would leak app-private data. */
+    private fun privateStorageRoots(context: android.content.Context): List<File> =
+        listOfNotNull(
+            context.dataDir,
+            context.filesDir,
+            context.cacheDir,
+            context.noBackupFilesDir,
+            context.getDatabasePath("collection.anki2").parentFile,
+        )
 
     /**
      * Launches the image-picker screen pre-seeded with [imageUri], used by the
