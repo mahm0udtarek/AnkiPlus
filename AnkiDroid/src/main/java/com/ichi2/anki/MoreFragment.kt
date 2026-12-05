@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.ichi2.anki
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.StringRes
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -14,6 +16,7 @@ import com.ichi2.anki.common.analytics.AnalyticsEvent.LinkClicked
 import com.ichi2.anki.common.analytics.LinkAction
 import com.ichi2.anki.common.destinations.PreferencesDestination
 import com.ichi2.anki.common.destinations.navigate
+import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.databinding.FragmentMoreBinding
 import com.ichi2.anki.dialogs.help.ARG_MENU_ITEMS
 import com.ichi2.anki.dialogs.help.HelpDialog
@@ -40,6 +43,8 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
         super.onViewCreated(view, savedInstanceState)
 
         val marketIntent = AnkiDroidApp.getMarketIntent(requireContext())
+
+        setupQuickConfig()
 
         binding.moreSettings.setOnClickListener {
             navigate(PreferencesDestination.Root)
@@ -102,6 +107,35 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
     }
 
     /**
+     * Daily goal stepper and the 2-button swipe bar toggle. The goal is the same value the Decks
+     * dashboard reads ("goal" in the ankiplus_streak preferences, 20 by default).
+     */
+    private fun setupQuickConfig() {
+        val goalPrefs = requireContext().getSharedPreferences("ankiplus_streak", Context.MODE_PRIVATE)
+        fun goal() = goalPrefs.getInt("goal", DEFAULT_GOAL).coerceAtLeast(1)
+
+        fun show() {
+            binding.moreGoalValue.text = goal().toString()
+        }
+
+        fun change(delta: Int) {
+            val next = (goal() + delta).coerceIn(1, MAX_GOAL)
+            goalPrefs.edit { putInt("goal", next) }
+            show()
+        }
+        show()
+        binding.moreGoalMinus.setOnClickListener { change(-GOAL_STEP) }
+        binding.moreGoalPlus.setOnClickListener { change(GOAL_STEP) }
+
+        val twoButtonKey = getString(R.string.ankiplus_pref_two_button_key)
+        val prefs = requireContext().sharedPrefs()
+        binding.moreTwoButtonSwitch.isChecked = prefs.getBoolean(twoButtonKey, false)
+        binding.moreTwoButtonSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.edit { putBoolean(twoButtonKey, checked) }
+        }
+    }
+
+    /**
      * Opens [HelpDialog] showing the children of the help section matching [titleRes].
      * The parent ID is derived from [mainHelpMenuItems] to avoid hardcoded coupling.
      */
@@ -123,5 +157,11 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
 
     private fun openUrl(url: String) {
         startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    }
+
+    private companion object {
+        const val DEFAULT_GOAL = 20
+        const val GOAL_STEP = 5
+        const val MAX_GOAL = 9999
     }
 }
