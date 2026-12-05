@@ -1227,6 +1227,7 @@ abstract class AbstractFlashcardViewer :
         touchLayer!!.layoutParams = touchLayerContainerParams
     }
 
+    @Suppress("DEPRECATION") // allowFileAccessFromFileURLs and allowUniversalAccessFromFileURLs
     protected open fun createWebView(): WebView {
         val resourceHandler = ViewerResourceHandler(this)
         val webView: WebView =
