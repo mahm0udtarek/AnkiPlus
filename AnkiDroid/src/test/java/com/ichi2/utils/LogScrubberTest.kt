@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class LogScrubberTest {
-    private val dataDir = "/data/user/0/com.ichi2.ankiplus"
+    private val dataDir = "/app/private/com.ichi2.ankiplus"
 
     @Test
     fun `private directories are replaced`() {
