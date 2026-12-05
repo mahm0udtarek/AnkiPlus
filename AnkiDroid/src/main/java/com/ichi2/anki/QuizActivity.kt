@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.provider.OpenableColumns
 import android.text.Html
 import android.text.TextUtils
@@ -20,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -29,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -64,6 +67,10 @@ class QuizActivity : AppCompatActivity() {
     private lateinit var title: TextView
     private lateinit var questionView: TextView
     private lateinit var questionCard: MaterialCardView
+    private lateinit var questionBox: LinearLayout
+    private lateinit var codeView: TextView
+    private lateinit var tailView: TextView
+    private lateinit var addToDeckButton: MaterialButton
     private lateinit var optionsBox: LinearLayout
     private lateinit var resultView: TextView
     private lateinit var explanationView: TextView
@@ -75,6 +82,10 @@ class QuizActivity : AppCompatActivity() {
     private val outcomes = HashMap<Int, Boolean>()
     private val flags = HashSet<Int>()
     private var retrying = false
+    private var quizLimit = 10
+    private var timedExam = false
+    private var examTimer: CountDownTimer? = null
+    private var examRemainingMs = 0L
     private var pool: List<Q> = emptyList()
     private var order: List<Q> = emptyList()
     private var index = 0
@@ -124,12 +135,50 @@ class QuizActivity : AppCompatActivity() {
                 textDirection = View.TEXT_DIRECTION_ANY_RTL
                 setPadding(dp(20), dp(36), dp(20), dp(36))
             }
+        codeView =
+            TextView(this).apply {
+                typeface = android.graphics.Typeface.MONOSPACE
+                textSize = 14f
+                setTextColor(onSurface)
+                textDirection = View.TEXT_DIRECTION_LTR
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                gravity = Gravity.START
+                setTextIsSelectable(true)
+                background =
+                    GradientDrawable().apply {
+                        cornerRadius = dp(8).toFloat()
+                        setColor(getColor(R.color.ankiplus_code_bg))
+                    }
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                visibility = View.GONE
+                layoutParams =
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        marginStart = dp(16)
+                        marginEnd = dp(16)
+                    }
+            }
+        tailView =
+            TextView(this).apply {
+                textSize = 20f
+                setTextColor(onSurface)
+                gravity = Gravity.CENTER
+                textDirection = View.TEXT_DIRECTION_ANY_RTL
+                setPadding(dp(20), dp(16), dp(20), dp(28))
+                visibility = View.GONE
+            }
+        questionBox =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(questionView)
+                addView(codeView)
+                addView(tailView)
+            }
         questionCard =
             MaterialCardView(this).apply {
                 radius = dp(28).toFloat()
                 cardElevation = dp(6).toFloat()
                 setCardBackgroundColor(surface)
-                addView(questionView)
+                addView(questionBox)
                 layoutParams =
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                         topMargin = dp(12)
@@ -146,6 +195,20 @@ class QuizActivity : AppCompatActivity() {
                 textDirection = View.TEXT_DIRECTION_ANY_RTL
                 setPadding(0, dp(16), 0, 0)
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+        addToDeckButton =
+            button(getString(R.string.ankiplus_quiz_add_to_deck), false) { }.apply {
+                visibility = View.GONE
+                minHeight = dp(40)
+                textSize = 14f
+                strokeWidth = 0
+                backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+                setTextColor(accentText)
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    bottomMargin = 0
+                    topMargin = dp(4)
+                }
             }
         explanationView =
             TextView(this).apply {
@@ -259,6 +322,7 @@ class QuizActivity : AppCompatActivity() {
                 addView(questionCard)
                 addView(optionsBox)
                 addView(resultView)
+                addView(addToDeckButton)
                 addView(explanationView)
             }
         scroller =
@@ -293,6 +357,8 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun chooseDeck() {
+        cancelExamTimer()
+        clearQuestionExtras()
         title.setText(R.string.ankiplus_quiz)
         questionView.setText(R.string.ankiplus_quiz_choose_deck)
         // The deck list below is the choice: no oversized prompt card on the hub
@@ -301,7 +367,12 @@ class QuizActivity : AppCompatActivity() {
         bar.visibility = View.GONE
         optionsBox.removeAllViews()
         lifecycleScope.launch {
-            val decks = withCol { decks.allNamesAndIds(skipEmptyDefault = true, includeFiltered = false) }
+            val decks =
+                withCol {
+                    decks.allNamesAndIds(skipEmptyDefault = true, includeFiltered = false).map {
+                        it to decks.cardCount(it.id, includeSubdecks = true)
+                    }
+                }
             optionsBox.removeAllViews()
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_all_decks), true) { start("") })
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_import), false) { pickFile.launch(arrayOf("*/*")) })
@@ -309,11 +380,267 @@ class QuizActivity : AppCompatActivity() {
             if (decks.isNotEmpty()) {
                 optionsBox.addView(sectionHeader(getString(R.string.ankiplus_quiz_study_from_deck)))
             }
-            decks.forEach { d ->
+            decks.forEach { (d, count) ->
                 val label = AnkiPlusLogic.deckTrail(d.name)
-                optionsBox.addView(button(label, false, singleLine = true) { start("deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\"") })
+                val deckQuery = "deck:\"${AnkiPlusLogic.escapeQuery(d.name)}\""
+                optionsBox.addView(deckRow(label, count) { showSetupSheet(label, deckQuery, count) })
             }
         }
+    }
+
+    /** A deck entry with its card count as a trailing pill. */
+    private fun deckRow(
+        label: String,
+        count: Int,
+        onClick: () -> Unit,
+    ): View {
+        val labelView =
+            TextView(this).apply {
+                text = label
+                textSize = 16f
+                setTextColor(ink)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+                textDirection = View.TEXT_DIRECTION_ANY_RTL
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        val pill =
+            TextView(this).apply {
+                text = getString(R.string.ankiplus_quiz_cards_pill, count)
+                textSize = 12f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(ink)
+                background =
+                    GradientDrawable().apply {
+                        cornerRadius = dp(12).toFloat()
+                        setColor(getColor(R.color.ankiplus_pill_neutral))
+                    }
+                setPadding(dp(10), dp(4), dp(10), dp(4))
+                layoutParams =
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        marginStart = dp(12)
+                    }
+            }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+            setPadding(dp(18), dp(8), dp(14), dp(8))
+            background =
+                GradientDrawable().apply {
+                    cornerRadius = dp(18).toFloat()
+                    setColor(getColor(R.color.ankiplus_surface_level_1))
+                    setStroke(dp(1), getColor(R.color.ankiplus_card_stroke))
+                }
+            isClickable = true
+            isFocusable = true
+            contentDescription = "$label, ${pill.text}"
+            setOnClickListener { onClick() }
+            addView(labelView)
+            addView(pill)
+            layoutParams =
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(10)
+                }
+        }
+    }
+
+    private fun choiceChip(
+        text: String,
+        selected: Boolean,
+        onClick: () -> Unit,
+    ): TextView =
+        TextView(this).apply {
+            this.text = text
+            textSize = 14f
+            gravity = Gravity.CENTER
+            minimumHeight = dp(44)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+            paintChip(this, selected)
+            layoutParams =
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(8)
+                }
+        }
+
+    private fun paintChip(
+        chip: TextView,
+        selected: Boolean,
+    ) {
+        chip.background =
+            GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setColor(if (selected) accent else getColor(R.color.ankiplus_surface_level_2))
+                setStroke(dp(1), if (selected) accent else getColor(R.color.ankiplus_card_stroke))
+            }
+        chip.setTextColor(if (selected) onAccent else ink)
+        chip.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+    }
+
+    /** Material 3 modal bottom sheet: how many questions, practice or timed exam, then start. */
+    private fun showSetupSheet(
+        label: String,
+        deckQuery: String,
+        cardCount: Int,
+    ) {
+        val dialog = BottomSheetDialog(this)
+        var limit = 10
+        var timed = false
+        val counts = listOf(10, 20, 50, Int.MAX_VALUE)
+        fun sectionLabel(text: String) =
+            TextView(this).apply {
+                this.text = text
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(accentText)
+                setPadding(0, dp(18), 0, dp(8))
+            }
+
+        fun chipRow(
+            labels: List<String>,
+            initial: Int,
+            onPick: (Int) -> Unit,
+        ): LinearLayout {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val chips = ArrayList<TextView>()
+            labels.forEachIndexed { i, text ->
+                chips.add(
+                    choiceChip(text, i == initial) {
+                        onPick(i)
+                        chips.forEachIndexed { j, c -> paintChip(c, j == i) }
+                    },
+                )
+            }
+            chips.forEach { row.addView(it) }
+            return row
+        }
+        val content =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(24), dp(20), dp(24), dp(28))
+                background =
+                    GradientDrawable().apply {
+                        val r = dp(28).toFloat()
+                        cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                        setColor(getColor(R.color.ankiplus_surface_level_1))
+                    }
+                addView(
+                    TextView(this@QuizActivity).apply {
+                        text = getString(R.string.ankiplus_quiz_setup_title)
+                        textSize = 20f
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        setTextColor(ink)
+                        ViewCompat.setAccessibilityHeading(this, true)
+                    },
+                )
+                addView(
+                    TextView(this@QuizActivity).apply {
+                        text = "$label \u00B7 ${getString(R.string.ankiplus_quiz_cards_pill, cardCount)}"
+                        textSize = 14f
+                        alpha = 0.75f
+                        setTextColor(ink)
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.MIDDLE
+                        textDirection = View.TEXT_DIRECTION_ANY_RTL
+                        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                    },
+                )
+                addView(sectionLabel(getString(R.string.ankiplus_quiz_setup_count)))
+                addView(
+                    chipRow(
+                        counts.map { if (it == Int.MAX_VALUE) getString(R.string.ankiplus_quiz_setup_all) else it.toString() },
+                        0,
+                    ) { limit = counts[it] },
+                )
+                addView(sectionLabel(getString(R.string.ankiplus_quiz_setup_mode)))
+                addView(
+                    chipRow(
+                        listOf(getString(R.string.ankiplus_quiz_mode_practice), getString(R.string.ankiplus_quiz_mode_timed)),
+                        0,
+                    ) { timed = it == 1 },
+                )
+                addView(
+                    button(getString(R.string.ankiplus_quiz_setup_start), true) {
+                        dialog.dismiss()
+                        start(deckQuery, limit, timed)
+                    }.apply {
+                        (layoutParams as LinearLayout.LayoutParams).topMargin = dp(24)
+                        (layoutParams as LinearLayout.LayoutParams).bottomMargin = 0
+                    },
+                )
+            }
+        dialog.setContentView(content)
+        (content.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        dialog.show()
+    }
+
+    private fun clearQuestionExtras() {
+        codeView.visibility = View.GONE
+        tailView.visibility = View.GONE
+        questionView.visibility = View.VISIBLE
+        questionView.setPadding(dp(20), dp(36), dp(20), dp(36))
+    }
+
+    /** Shows a question. CLI blocks go in a monospace container with the trailing question kept below it. */
+    private fun setQuestion(text: String) {
+        val split = AnkiPlusLogic.splitCli(text)
+        if (split == null) {
+            questionView.text = text
+            clearQuestionExtras()
+            return
+        }
+        questionView.text = split.before
+        questionView.visibility = if (split.before.isBlank()) View.GONE else View.VISIBLE
+        questionView.setPadding(dp(20), dp(28), dp(20), dp(14))
+        codeView.text = split.code
+        codeView.visibility = View.VISIBLE
+        tailView.text = split.after
+        tailView.visibility = if (split.after.isBlank()) View.GONE else View.VISIBLE
+        if (split.after.isBlank()) codeView.setPadding(dp(14), dp(12), dp(14), dp(12))
+    }
+
+    private fun cancelExamTimer() {
+        examTimer?.cancel()
+        examTimer = null
+    }
+
+    private fun clock(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return "%d:%02d".format(total / 60, total % 60)
+    }
+
+    private fun questionTitle(): String {
+        val base = getString(R.string.ankiplus_quiz_question_n_of_m, index + 1, order.size)
+        return if (examTimer != null) "$base \u00B7 ${clock(examRemainingMs)}" else base
+    }
+
+    private fun startExamTimer() {
+        cancelExamTimer()
+        examRemainingMs = order.size * EXAM_SECONDS_PER_QUESTION * 1000L
+        examTimer =
+            object : CountDownTimer(examRemainingMs, 1000L) {
+                override fun onTick(millisUntilFinished: Long) {
+                    examRemainingMs = millisUntilFinished
+                    if (index < order.size) title.text = questionTitle()
+                }
+
+                override fun onFinish() {
+                    examTimer = null
+                    if (isFinishing || isDestroyed) return
+                    Toast.makeText(this@QuizActivity, R.string.ankiplus_quiz_time_up, Toast.LENGTH_SHORT).show()
+                    index = order.size
+                    show()
+                }
+            }.start()
+    }
+
+    override fun onDestroy() {
+        cancelExamTimer()
+        super.onDestroy()
     }
 
     private fun addSavedQuizzes() {
@@ -404,6 +731,50 @@ class QuizActivity : AppCompatActivity() {
                 },
             )
         }
+        val missedCount = m.wrongIndexes.size
+        val flaggedCount = m.flagged.size
+        if (missedCount > 0 || flaggedCount > 0) {
+            val chips =
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams =
+                        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                            topMargin = dp(10)
+                        }
+                }
+            fun quickChip(
+                text: String,
+                indexes: List<Int>,
+            ) = TextView(this).apply {
+                this.text = text
+                textSize = 12f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(accentText)
+                gravity = Gravity.CENTER
+                minimumHeight = dp(36)
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                background =
+                    GradientDrawable().apply {
+                        cornerRadius = dp(18).toFloat()
+                        setColor(getColor(R.color.ankiplus_surface_level_2))
+                        setStroke(dp(1), getColor(R.color.ankiplus_card_stroke))
+                    }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { openSavedSubset(m.id, indexes) }
+                layoutParams =
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        marginEnd = dp(8)
+                    }
+            }
+            if (missedCount > 0) {
+                chips.addView(quickChip(getString(R.string.ankiplus_quiz_chip_retry_missed, missedCount), m.wrongIndexes))
+            }
+            if (flaggedCount > 0) {
+                chips.addView(quickChip(getString(R.string.ankiplus_quiz_chip_review_flagged, flaggedCount), m.flagged.sorted()))
+            }
+            left.addView(chips)
+        }
         val more =
             TextView(this).apply {
                 setText(R.string.ankiplus_quiz_more_glyph)
@@ -483,6 +854,34 @@ class QuizActivity : AppCompatActivity() {
         playSaved(id, items, from)
     }
 
+    /** Plays only some questions of a saved quiz (missed or flagged). Saved progress is left alone. */
+    private fun openSavedSubset(
+        id: String,
+        indexes: List<Int>,
+    ) {
+        val text = store.loadText(id)
+        val result = if (text == null) null else QuizImport.parse(text)
+        if (result !is QuizImport.Result.Ok) {
+            AlertDialog
+                .Builder(this)
+                .setMessage(R.string.ankiplus_quiz_read_failed)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
+        val items = toQuestions(result.items)
+        val subset = indexes.mapNotNull { items.getOrNull(it) }
+        if (subset.isEmpty()) return
+        savedId = id
+        imported = items
+        order = subset
+        index = 0
+        score = 0
+        resetSession()
+        retrying = true
+        show()
+    }
+
     private fun toQuestions(items: List<QuizImport.Item>): List<Q> =
         items.map {
             Q(
@@ -535,6 +934,7 @@ class QuizActivity : AppCompatActivity() {
         index = from
         score = store.meta(id)?.score ?: 0
         resetSession()
+        flags.addAll(store.meta(id)?.flagged.orEmpty())
         show()
     }
 
@@ -544,6 +944,8 @@ class QuizActivity : AppCompatActivity() {
         outcomes.clear()
         flags.clear()
         retrying = false
+        cancelExamTimer()
+        clearQuestionExtras()
         bar.visibility = View.GONE
     }
 
@@ -610,6 +1012,7 @@ class QuizActivity : AppCompatActivity() {
                     playSaved(id, items, 0)
                 }
                 is QuizImport.Result.Error -> {
+                    clearQuestionExtras()
                     title.setText(R.string.ankiplus_quiz)
                     questionView.setText(R.string.ankiplus_quiz_import_failed)
                     resultView.text = result.message
@@ -627,10 +1030,17 @@ class QuizActivity : AppCompatActivity() {
         score = 0
         order = imported
         resetSession()
+        savedId?.let { id -> flags.addAll(store.meta(id)?.flagged.orEmpty()) }
         show()
     }
 
-    private fun start(deckQuery: String) {
+    private fun start(
+        deckQuery: String,
+        limit: Int = 10,
+        timed: Boolean = false,
+    ) {
+        quizLimit = limit
+        timedExam = timed
         query = deckQuery
         imported = emptyList()
         savedId = null
@@ -644,7 +1054,8 @@ class QuizActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 val cards =
                     withCol {
-                        val ids = findCards(query).shuffled().take(300)
+                        val cap = if (quizLimit >= 1000) 2000 else maxOf(300, quizLimit * 3)
+                        val ids = findCards(query).shuffled().take(cap)
                         ids.mapNotNull { id ->
                             try {
                                 val card = getCard(id)
@@ -704,7 +1115,7 @@ class QuizActivity : AppCompatActivity() {
                                     val d = distractors(q)
                                     if (d.size >= 3) m[q] = d
                                     d.size >= 3
-                                }.take(10)
+                                }.take(quizLimit)
                         ord to m
                     }
                 order = built.first
@@ -717,6 +1128,7 @@ class QuizActivity : AppCompatActivity() {
                     return@launch
                 }
                 show()
+                if (timedExam) startExamTimer()
             }
     }
 
@@ -780,6 +1192,7 @@ class QuizActivity : AppCompatActivity() {
         resultView.setPadding(0, dp(16), 0, 0)
         resultView.setTypeface(null, android.graphics.Typeface.NORMAL)
         explanationView.visibility = View.GONE
+        addToDeckButton.visibility = View.GONE
     }
 
     private fun recordOutcome(
@@ -800,6 +1213,8 @@ class QuizActivity : AppCompatActivity() {
 
     private fun toggleFlag() {
         if (!flags.add(index)) flags.remove(index)
+        if (!retrying) savedId?.let { store.setFlags(it, flags) }
+        if (isAnswered(index)) statusView.text = statsText()
         updateFlagButton()
     }
 
@@ -811,7 +1226,17 @@ class QuizActivity : AppCompatActivity() {
         outcomes.containsKey(i) || (!retrying && savedId?.let { id -> i < (store.meta(id)?.answered ?: 0) } == true)
 
     /** Puts the pinned bar into its answered state: the main action becomes Next, or Finish on the last question. */
+    /** Live session stats for the bar once an answer is checked: the banner above already says right or wrong. */
+    private fun statsText(): String {
+        val id = savedId
+        val answered = if (!retrying && id != null) store.meta(id)?.answered ?: outcomes.size else outcomes.size
+        val pct = AnkiPlusLogic.accuracyPercent(score, answered)
+        val scoreText = getString(R.string.ankiplus_quiz_stats_score, score, answered, pct)
+        return if (flags.isEmpty()) scoreText else "$scoreText \u00B7 ${getString(R.string.ankiplus_quiz_stats_flagged, flags.size)}"
+    }
+
     private fun showNext() {
+        statusView.text = statsText()
         ctaButton.setText(if (index + 1 >= order.size) R.string.ankiplus_quiz_finish else R.string.ankiplus_quiz_next)
         ctaButton.isEnabled = true
         ctaButton.alpha = 1f
@@ -1019,17 +1444,83 @@ class QuizActivity : AppCompatActivity() {
         if (q.explanation.isNotBlank()) {
             // The explanation card says what happened; the bar only keeps the CTA
             clearFeedback()
-            statusView.text = ""
             explanationView.text = q.explanation
             explanationView.visibility = View.VISIBLE
         } else {
             // No explanation: the result shows once, in the bar
             explanationView.visibility = View.GONE
-            statusView.setText(if (ok) R.string.ankiplus_quiz_correct else R.string.ankiplus_quiz_incorrect_short)
             setFeedback(
                 ok,
                 if (ok) getString(R.string.ankiplus_quiz_correct) else getString(R.string.ankiplus_quiz_incorrect_header),
             )
+        }
+        updateAddToDeck(q, ok)
+    }
+
+    /** A missed question from an imported quiz can be saved to the collection as a Basic note. */
+    private fun updateAddToDeck(
+        q: Q,
+        ok: Boolean,
+    ) {
+        if (ok || imported.isEmpty()) {
+            addToDeckButton.visibility = View.GONE
+            return
+        }
+        addToDeckButton.visibility = View.VISIBLE
+        addToDeckButton.isEnabled = true
+        addToDeckButton.alpha = 1f
+        addToDeckButton.setOnClickListener { pickDeckAndAdd(q) }
+    }
+
+    private fun pickDeckAndAdd(q: Q) {
+        lifecycleScope.launch {
+            val names = withCol { decks.allNamesAndIds(skipEmptyDefault = false, includeFiltered = false) }
+            AlertDialog
+                .Builder(this@QuizActivity)
+                .setTitle(R.string.ankiplus_quiz_add_to_deck_title)
+                .setItems(names.map { AnkiPlusLogic.deckTrail(it.name) }.toTypedArray()) { _, which ->
+                    val target = names[which]
+                    addOneCard(q, target.id, target.name)
+                }.setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /** Adds the question and its correct answer as a Basic note. This and [makeCards] are the only writes to the collection. */
+    private fun addOneCard(
+        q: Q,
+        deckId: Long,
+        deckName: String,
+    ) {
+        val front = q.question.htmlEncode()
+        val back = answerText(q).htmlEncode()
+        lifecycleScope.launch {
+            val added =
+                try {
+                    withCol {
+                        val notetype = notetypes.byName("Basic") ?: notetypes.current()
+                        val note = newNote(notetype)
+                        if (note.fields.size >= 2) {
+                            note.setField(0, front)
+                            note.setField(1, back)
+                            addNote(note, deckId)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    false
+                }
+            if (added) {
+                addToDeckButton.isEnabled = false
+                addToDeckButton.alpha = 0.5f
+                Toast.makeText(this@QuizActivity, getString(R.string.ankiplus_quiz_add_to_deck_done, deckName), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this@QuizActivity, R.string.ankiplus_quiz_add_to_deck_failed, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -1048,8 +1539,8 @@ class QuizActivity : AppCompatActivity() {
             return
         }
         val q = order[index]
-        title.text = getString(R.string.ankiplus_quiz_question_n_of_m, index + 1, order.size)
-        questionView.text = q.question
+        title.text = questionTitle()
+        setQuestion(q.question)
         flagButton.visibility = View.VISIBLE
         updateFlagButton()
         prevButton.isEnabled = index > 0
@@ -1091,7 +1582,12 @@ class QuizActivity : AppCompatActivity() {
         val options = shown[index] ?: q.choices.ifEmpty { listOf(q.answer) }
         addRows(options, checkboxes = q.correctIdx.size > 1)
         paintResult(q, options, picks[index].orEmpty())
-        outcomes[index]?.let { showFeedback(q, it) }
+        val outcome =
+            outcomes[index] ?: run {
+                val id = savedId
+                if (retrying || id == null) null else store.meta(id)?.results?.getOrNull(index)?.let { it == '1' }
+            }
+        outcome?.let { showFeedback(q, it) }
         bar.visibility = View.VISIBLE
         showNext()
     }
@@ -1137,6 +1633,7 @@ class QuizActivity : AppCompatActivity() {
         if (q.correctIdx.isNotEmpty()) q.correctIdx.sorted().joinToString("; ") { q.choices[it] } else q.answer
 
     private fun showEnd() {
+        cancelExamTimer()
         bar.visibility = View.GONE
         title.setText(R.string.ankiplus_quiz_finished)
         progressBar.setProgressCompat(100, true)
@@ -1173,7 +1670,7 @@ class QuizActivity : AppCompatActivity() {
         }
         optionsBox.addView(
             button(getString(R.string.ankiplus_quiz_play_again), missed.isEmpty()) {
-                if (imported.isNotEmpty()) startImported() else start(query)
+                if (imported.isNotEmpty()) startImported() else start(query, quizLimit, timedExam)
             },
         )
         optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_deck_button), false) { chooseDeck() })
@@ -1256,6 +1753,9 @@ class QuizActivity : AppCompatActivity() {
         /** Full deck name: when present the quiz starts straight away for that deck. */
         const val EXTRA_DECK_NAME = "ankiplus_deck_name"
         private const val MAX_QUIZ_CHARS = 2_000_000
+
+        /** Timed exam: total time is this many seconds for every question in the quiz. */
+        private const val EXAM_SECONDS_PER_QUESTION = 45
     }
 
     private fun button(
