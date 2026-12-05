@@ -198,7 +198,13 @@ class DeckPickerFloatingActionMenu(
         offset: Float,
         duration: Long,
     ) = entryViews(this)
-        .map { it.animate().alpha(0f).translationY(offset).setDuration(duration) }
+        .map {
+            it
+                .animate()
+                .alpha(0f)
+                .translationY(offset)
+                .setDuration(duration)
+        }
         .first()
 
     fun showFloatingActionButton() {
