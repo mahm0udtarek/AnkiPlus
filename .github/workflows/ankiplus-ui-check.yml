@@ -177,7 +177,7 @@ jobs:
                   shot("onboarding_%02d" % i)
                   # The launcher is showing and the app is not: the first launch can be lost while the
                   # emulator is still settling after boot, so start the app again.
-                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("ankiplus" in n["pkg"] for n in nodes) and not find(nodes, text="Wait"):
+                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("ankiplus" in n["pkg"] for n in nodes):
                       log("onboarding: app not showing, launching again")
                       launch()
                       continue
@@ -202,7 +202,7 @@ jobs:
                       sh("adb shell input keyevent 4")
                       time.sleep(2)
                       continue
-                  for label in ["Wait", "Get started", "GET STARTED", "Continue", "Allow", "While using the app", "Skip", "OK", "Not now", "Don't allow", "Create", "Done", "Close", "Got it"]:
+                  for label in ["Get started", "GET STARTED", "Continue", "Allow", "While using the app", "Skip", "OK", "Not now", "Don't allow", "Create", "Done", "Close", "Got it"]:
                       hit = find(nodes, text=label)
                       if hit:
                           x, y = center(hit[0])
