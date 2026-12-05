@@ -225,4 +225,51 @@ internal object AnkiPlusLogic {
         right: Int,
         answered: Int,
     ): Int = if (answered <= 0) 0 else right * 100 / answered
+
+    /** A question split around a block of CLI text: [before] and [after] are plain question text. */
+    data class CliSplit(
+        val before: String,
+        val code: String,
+        val after: String,
+    )
+
+    private val cliPrompt = Regex("^\\s*[\\w.-]+(\\((config|conf)[\\w-]*\\))?[#>]\\s*\\S")
+    private val cliKeyword =
+        Regex(
+            "^\\s*(config(ure)?|interface|int|ip|ipv6|no|hostname|router|access-list|show|enable|exit|end|vlan|" +
+                "switchport|network|description|line|username|crypto|permit|deny|shutdown|spanning-tree|" +
+                "channel-group|service|banner|copy|write|debug|ping|traceroute)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+    private val cliCidr = Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}\\s*/\\s*\\d{1,2}\\b")
+
+    private fun isCliLine(line: String): Boolean {
+        val t = line.trim()
+        if (t.isEmpty()) return false
+        if (cliPrompt.containsMatchIn(t)) return true
+        if (cliCidr.containsMatchIn(t) && t.length <= 60 && !t.endsWith("?")) return true
+        return cliKeyword.containsMatchIn(t) && !t.endsWith("?") && t.split(Regex("\\s+")).size <= 14
+    }
+
+    /**
+     * Finds a block of router/switch style commands inside [question] (several lines, or several
+     * statements separated by `;`) and returns the text before it, the block, and the text after it.
+     * Returns null for ordinary questions.
+     */
+    fun splitCli(question: String): CliSplit? {
+        var lines = question.lines()
+        if (lines.size == 1 && question.contains(';')) {
+            val parts = question.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.count { isCliLine(it) } >= 2) lines = parts
+        }
+        val tech = lines.indices.filter { isCliLine(lines[it]) }
+        if (tech.isEmpty()) return null
+        val first = tech.first()
+        val last = tech.last()
+        if (tech.size < 2 && !cliPrompt.containsMatchIn(lines[first])) return null
+        val before = lines.subList(0, first).joinToString("\n").trim()
+        val code = lines.subList(first, last + 1).joinToString("\n").trimEnd()
+        val after = lines.subList(last + 1, lines.size).joinToString("\n").trim()
+        return CliSplit(before, code, after)
+    }
 }
