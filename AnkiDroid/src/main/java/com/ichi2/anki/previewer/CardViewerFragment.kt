@@ -203,6 +203,10 @@ abstract class CardViewerFragment(
                 builtInZoomControls = true
                 displayZoomControls = false
                 allowFileAccess = true
+                // Cards only read media; keep every cross-origin file and content read off.
+                allowContentAccess = false
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
                 domStorageEnabled = true
                 // the cards are served over https, but their templates may use http:// resources, like scripts
                 mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
