@@ -233,10 +233,13 @@ class AiClient(
     ): AiException {
         val found =
             try {
-                when (val err = JSONObject(raw).opt("error")) {
-                    is JSONObject -> err.optString("message", "")
-                    is String -> err
-                    else -> ""
+                val err = JSONObject(raw).opt("error")
+                if (err is JSONObject) {
+                    err.optString("message", "")
+                } else if (err is String) {
+                    err
+                } else {
+                    ""
                 }
             } catch (e: Exception) {
                 ""

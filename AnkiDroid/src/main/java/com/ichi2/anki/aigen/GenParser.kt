@@ -99,6 +99,7 @@ object GenParser {
                 when (val v = arr.opt(i)) {
                     is Number -> found.add(v.toInt())
                     is String -> v.trim().toIntOrNull()?.let { found.add(it) }
+                    else -> Unit
                 }
             }
         } else if (o.has("correctIndex")) {
