@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <color name="ankiplus_fab_scrim">#990B121E</color>
+    <color name="ankiplus_stamp_bg">#CC0B121E</color>
+    <color name="ankiplus_code_bg">#EEF2F8</color>
+
+    <!-- Speed-dial label chip: the ExtendedFloatingActionButton keeps its id, it is drawn as a chip -->
+    <style name="AnkiPlus.FabChip" parent="Widget.Material3.ExtendedFloatingActionButton.Secondary">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="backgroundTint">@color/ankiplus_surface_level_2</item>
+        <item name="strokeColor">@color/ankiplus_card_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="elevation">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+</resources>
