@@ -10,7 +10,7 @@
         android:id="@+id/fabBGLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/transparent"
+        android:background="@color/ankiplus_fab_scrim"
         android:visibility="gone"
         />
     <ScrollView
@@ -18,60 +18,144 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:layout_gravity="bottom|end">
+        <!-- One straight column: every row is [label chip][mini FAB], pushed to the end edge,
+             and the mini FABs sit centred above the 56dp main button. -->
         <LinearLayout
             android:id="@+id/fabLinearLayout"
             android:layout_width="wrap_content"
             android:orientation="vertical"
+            android:gravity="end"
             android:padding="12dp"
             android:layout_height="wrap_content"
         >
 
-            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                android:id="@+id/add_shared_button"
-                android:layout_gravity="end"
-                style="@style/Widget.Material3.ExtendedFloatingActionButton.Secondary"
+            <LinearLayout
+                android:id="@+id/row_add_shared"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                app:icon="@drawable/ic_file_download_white"
-                android:text="@string/menu_get_shared_decks"
-                android:contentDescription="@string/menu_get_shared_decks"
-                android:focusable="true"
-                android:clickable="true"
-                android:visibility="gone"
-                tools:visibility="visible"
-                />
+                android:layout_gravity="end"
+                android:layout_marginEnd="8dp"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal">
 
-            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                android:id="@+id/add_filtered_deck_button"
-                android:layout_width="wrap_content"
-                android:layout_gravity="end"
-                style="@style/Widget.Material3.ExtendedFloatingActionButton.Secondary"
-                android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                app:icon="@drawable/ic_add_filtered_deck"
-                android:text="@string/new_dynamic_deck"
-                android:contentDescription="@string/new_dynamic_deck"
-                android:focusable="true"
-                android:clickable="true"
-                android:visibility="gone"
-                tools:visibility="visible"
-                />
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    android:id="@+id/add_shared_button"
+                    style="@style/AnkiPlus.FabChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_marginVertical="6dp"
+                    android:text="@string/menu_get_shared_decks"
+                    android:contentDescription="@string/menu_get_shared_decks"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
 
-            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-                android:id="@+id/add_deck_button"
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/mini_add_shared"
+                    style="@style/Widget.Material3.FloatingActionButton.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_file_download_white"
+                    app:fabSize="mini"
+                    app:backgroundTint="@color/ankiplus_primary_teal"
+                    app:tint="@color/ankiplus_on_primary_teal"
+                    app:elevation="2dp"
+                    android:layout_marginVertical="6dp"
+                    android:importantForAccessibility="no"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_add_filtered_deck"
                 android:layout_width="wrap_content"
-                android:layout_gravity="end"
-                style="@style/Widget.Material3.ExtendedFloatingActionButton.Secondary"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                app:icon="@drawable/ic_add_deck_filled"
-                tools:text="Create deck"
-                android:focusable="true"
-                android:clickable="true"
-                android:visibility="gone"
-                tools:visibility="visible"
-                />
+                android:layout_gravity="end"
+                android:layout_marginEnd="8dp"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal">
+
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    android:id="@+id/add_filtered_deck_button"
+                    style="@style/AnkiPlus.FabChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_marginVertical="6dp"
+                    android:text="@string/new_dynamic_deck"
+                    android:contentDescription="@string/new_dynamic_deck"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/mini_add_filtered_deck"
+                    style="@style/Widget.Material3.FloatingActionButton.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_add_filtered_deck"
+                    app:fabSize="mini"
+                    app:backgroundTint="@color/ankiplus_primary_teal"
+                    app:tint="@color/ankiplus_on_primary_teal"
+                    app:elevation="2dp"
+                    android:layout_marginVertical="6dp"
+                    android:importantForAccessibility="no"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/row_add_deck"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginEnd="8dp"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal">
+
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                    android:id="@+id/add_deck_button"
+                    style="@style/AnkiPlus.FabChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_marginVertical="6dp"
+                    tools:text="Create deck"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/mini_add_deck"
+                    style="@style/Widget.Material3.FloatingActionButton.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_add_deck_filled"
+                    app:fabSize="mini"
+                    app:backgroundTint="@color/ankiplus_primary_teal"
+                    app:tint="@color/ankiplus_on_primary_teal"
+                    app:elevation="2dp"
+                    android:layout_marginVertical="6dp"
+                    android:importantForAccessibility="no"
+                    android:focusable="false"
+                    android:clickable="false"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    />
+            </LinearLayout>
 
 
             <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
