@@ -9,6 +9,7 @@ package com.ichi2.anki.aigen
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.core.content.edit
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -117,7 +118,7 @@ class AiSettings(
 
     var provider: AiProvider
         get() = AiProvider.fromId(prefs.getString("provider", null))
-        set(v) = prefs.edit().putString("provider", v.id).apply()
+        set(v) = prefs.edit { putString("provider", v.id) }
 
     fun baseUrl(p: AiProvider): String = prefs.getString("base_${p.id}", null) ?: defaultBase(p)
 
@@ -131,12 +132,11 @@ class AiSettings(
         model: String,
         newKey: String?,
     ) {
-        prefs
-            .edit()
-            .putString("provider", p.id)
-            .putString("base_${p.id}", baseUrl.trim())
-            .putString("model_${p.id}", model.trim())
-            .apply()
+        prefs.edit {
+            putString("provider", p.id)
+            putString("base_${p.id}", baseUrl.trim())
+            putString("model_${p.id}", model.trim())
+        }
         if (newKey != null && newKey.isNotBlank()) secrets.put(p.id, newKey.trim())
     }
 
@@ -163,7 +163,7 @@ class AiSettings(
     fun confirmHost(host: String) {
         val set = HashSet(prefs.getStringSet("cleartext_hosts", emptySet()) ?: emptySet())
         set.add(host)
-        prefs.edit().putStringSet("cleartext_hosts", set).apply()
+        prefs.edit { putStringSet("cleartext_hosts", set) }
     }
 
     companion object {

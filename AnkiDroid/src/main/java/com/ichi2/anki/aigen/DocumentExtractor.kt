@@ -13,6 +13,8 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import androidx.core.graphics.createBitmap
+import com.ichi2.utils.openInputStreamSafe
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
@@ -60,7 +62,7 @@ class DocumentExtractor(
         withContext(Dispatchers.IO) {
             val out = File.createTempFile("aigen", ".bin", app.cacheDir)
             try {
-                val input = app.contentResolver.openInputStream(uri) ?: throw DocException("Could not open the file.")
+                val input = app.contentResolver.openInputStreamSafe(uri) ?: throw DocException("Could not open the file.")
                 input.use { i ->
                     out.outputStream().use { o ->
                         val buf = ByteArray(64 * 1024)
@@ -174,7 +176,7 @@ class DocumentExtractor(
                     coroutineContext.ensureActive()
                     r.openPage(p - 1).use { page ->
                         val scale = IMAGE_WIDTH.toFloat() / page.width
-                        val bmp = Bitmap.createBitmap(IMAGE_WIDTH, (page.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+                        val bmp = createBitmap(IMAGE_WIDTH, (page.height * scale).toInt().coerceAtLeast(1))
                         bmp.eraseColor(Color.WHITE)
                         page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         val out = ByteArrayOutputStream()
