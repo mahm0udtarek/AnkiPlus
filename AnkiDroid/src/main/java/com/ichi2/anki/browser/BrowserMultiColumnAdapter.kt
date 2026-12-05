@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.ThemeUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
@@ -190,14 +191,15 @@ class BrowserMultiColumnAdapter(
             columnViews.forEach { it.setStrikeThrough(isDeleted) }
         }
 
+        /**
+         * A cell never grows past [LINES_VISIBLE_WHEN_COLLAPSED] lines, whatever the "truncate" option says:
+         * a long multi-line question used to stretch a row to a dozen lines because the cap only applied
+         * when that option was on.
+         */
+        @Suppress("UNUSED_PARAMETER")
         private fun TextView.setIsTruncated(isTruncated: Boolean) {
-            if (isTruncated) {
-                maxLines = LINES_VISIBLE_WHEN_COLLAPSED
-                ellipsize = TextUtils.TruncateAt.END
-            } else {
-                maxLines = Int.MAX_VALUE
-                ellipsize = null
-            }
+            maxLines = LINES_VISIBLE_WHEN_COLLAPSED
+            ellipsize = TextUtils.TruncateAt.END
         }
 
         private fun TextView.setStrikeThrough(strikeThrough: Boolean) {
@@ -255,7 +257,10 @@ class BrowserMultiColumnAdapter(
                     text = AnkiPlusLogic.cleanField(renderColumn(i))
                     val startPadding = if (i == 0) edgePadding else innerPadding
                     val endPadding = if (i == row.cellsCount - 1) edgePadding else innerPadding
-                    setPaddingRelative(startPadding, paddingTop, endPadding, paddingBottom)
+                    val cellVerticalPadding = 12.dp.toPx(context)
+                    setPaddingRelative(startPadding, cellVerticalPadding, endPadding, cellVerticalPadding)
+                    maxLines = LINES_VISIBLE_WHEN_COLLAPSED
+                    ellipsize = TextUtils.TruncateAt.END
                 }
             }
             holder.setIsSelected(isSelected)
@@ -267,6 +272,7 @@ class BrowserMultiColumnAdapter(
                     backendColorToColor(row.color)
                 }
             holder.setColor(rowColor)
+            holder.itemView.foreground = AppCompatResources.getDrawable(context, R.drawable.ankiplus_browser_row_divider)
             holder.setIsDeleted(false)
         } catch (e: BackendException) {
             holder.columnViews.forEach { it.text = e.localizedMessage }
