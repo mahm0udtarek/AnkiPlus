@@ -1048,11 +1048,10 @@ class QuizActivity : AppCompatActivity() {
         session.save()
     }
 
-    private fun Q.toSessionQuestion() =
+    private fun Q.toSessionQuestion(): QuizQuestion =
         QuizQuestion(question, answer, did, parent, tags, qw, choices, correctIdx, explanation)
 
-    private fun QuizQuestion.toQ() =
-        Q(question, answer, did, parent, tags, qw, choices, correctIdx, explanation)
+    private fun QuizQuestion.toQ(): Q = Q(question, answer, did, parent, tags, qw, choices, correctIdx, explanation)
 
     private fun resetSession() {
         picks.clear()
