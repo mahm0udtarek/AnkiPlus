@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="ankiplus_html_toggle">Edit HTML</string>
+    <string name="ankiplus_quiz_stats_score">Score: %1$d/%2$d (%3$d%%)</string>
+    <string name="ankiplus_quiz_stats_flagged">Flagged: %1$d</string>
+    <string name="ankiplus_quiz_chip_retry_missed">Retry Missed (%1$d)</string>
+    <string name="ankiplus_quiz_chip_review_flagged">Review Flagged (%1$d)</string>
+    <string name="ankiplus_quiz_cards_pill">%1$d cards</string>
+    <string name="ankiplus_quiz_setup_title">Quiz setup</string>
+    <string name="ankiplus_quiz_setup_count">Question count</string>
+    <string name="ankiplus_quiz_setup_all">All</string>
+    <string name="ankiplus_quiz_setup_mode">Mode</string>
+    <string name="ankiplus_quiz_mode_practice">Practice</string>
+    <string name="ankiplus_quiz_mode_timed">Timed exam</string>
+    <string name="ankiplus_quiz_setup_start">Start quiz</string>
+    <string name="ankiplus_quiz_time_up">Time is up</string>
+    <string name="ankiplus_quiz_add_to_deck">+ Add to Deck</string>
+    <string name="ankiplus_quiz_add_to_deck_title">Add to deck</string>
+    <string name="ankiplus_quiz_add_to_deck_done">Added to %1$s</string>
+    <string name="ankiplus_quiz_add_to_deck_failed">Could not add this card</string>
+    <string name="ankiplus_more_summary_title">AnkiPlus</string>
+    <string name="ankiplus_more_daily_goal">Daily goal</string>
+    <string name="ankiplus_more_goal_less">Decrease daily goal</string>
+    <string name="ankiplus_more_goal_more">Increase daily goal</string>
+    <string name="ankiplus_more_two_button">2-button swipe bar</string>
+    <string name="ankiplus_more_two_button_hint">Again and Got it only in the reviewer</string>
+    <string name="ankiplus_more_minus" translatable="false">\u2212</string>
+    <string name="ankiplus_more_plus" translatable="false">+</string>
+</resources>
