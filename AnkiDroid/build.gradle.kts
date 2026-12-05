@@ -822,7 +822,10 @@ dependencies {
     implementation(libs.commons.io) // FileUtils.contentEquals
     implementation(libs.okhttp)
     // PDF text extraction for the AI study generator. Only loaded when a PDF is opened.
-    implementation(libs.pdfbox.android)
+    // bcpkix is only used for public-key encrypted PDFs, which the generator does not open. Its TLS helper classes also fail lint.
+    implementation(libs.pdfbox.android) {
+        exclude(group = "org.bouncycastle", module = "bcpkix-jdk15to18")
+    }
     implementation(libs.slf4j.api)
     implementation(libs.jakewharton.timber)
     implementation(libs.jsoup)
