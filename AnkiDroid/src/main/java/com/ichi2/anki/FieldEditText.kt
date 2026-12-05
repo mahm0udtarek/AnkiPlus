@@ -180,7 +180,8 @@ class FieldEditText :
                 setColor(context.getColor(R.color.ankiplus_surface_level_1))
             }
         setPadding(pad, pad, pad, pad)
-        setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+        val onSurface = com.google.android.material.R.attr.colorOnSurface
+        setTextColor(MaterialColors.getColor(this, onSurface, 0xFF1E293B.toInt()))
         origBackground = background
         // Fixes bug where new instances of this object have wrong colors, probably
         // from some reuse mechanic in Android.
