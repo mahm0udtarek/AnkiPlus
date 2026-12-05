@@ -6,11 +6,19 @@ package com.ichi2.anki
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.LocaleList
 import android.os.Parcelable
+import android.text.Editable
 import android.text.InputType
+import android.text.Spanned
+import android.text.TextWatcher
+import android.text.style.ReplacementSpan
 import android.util.AttributeSet
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -64,6 +72,99 @@ class FieldEditText :
             return text.toString()
         }
 
+    /**
+     * When false (the default) markup such as `<div>`, `</div>`, `<br>` and `&nbsp;` is drawn as nothing
+     * (or as a small line-break mark), while the text itself still holds the exact HTML. Nothing is
+     * rewritten, so cloze deletions, images, sounds and formatting buttons keep working.
+     */
+    var showRawHtml = false
+        private set
+
+    init {
+        addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int,
+                ) = Unit
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int,
+                ) = Unit
+
+                override fun afterTextChanged(s: Editable?) {
+                    if (s != null) refreshCleanView(s)
+                }
+            },
+        )
+    }
+
+    /** Switches between the clean view and the raw HTML view. Returns true when raw HTML is now shown. */
+    fun toggleRawHtml(): Boolean {
+        showRawHtml = !showRawHtml
+        text?.let { refreshCleanView(it) }
+        typeface = if (showRawHtml) Typeface.MONOSPACE else Typeface.DEFAULT
+        return showRawHtml
+    }
+
+    private fun refreshCleanView(editable: Editable) {
+        editable.getSpans(0, editable.length, HiddenTagSpan::class.java).forEach { editable.removeSpan(it) }
+        if (showRawHtml) return
+        var previous: MatchResult? = null
+        for (m in HIDDEN_MARKUP.findAll(editable)) {
+            val name = m.groupValues[1].lowercase()
+            val closing = m.value.startsWith("</")
+            val opensLine = !closing && (name == "div" || name == "p" || name == "br")
+            val afterOpener =
+                previous != null && previous.range.last + 1 == m.range.first &&
+                    !previous.value.startsWith("</") && previous.groupValues[1].lowercase() in setOf("div", "p")
+            val glyph =
+                when {
+                    name == "nbsp" -> " "
+                    opensLine && m.range.first > 0 && !afterOpener -> LINE_BREAK_MARK
+                    else -> null
+                }
+            editable.setSpan(HiddenTagSpan(glyph), m.range.first, m.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            previous = m
+        }
+    }
+
+    /** Draws nothing for a piece of markup, or a dim [glyph] when it stands for a line break or a space. */
+    private class HiddenTagSpan(
+        private val glyph: String?,
+    ) : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?,
+        ): Int = if (glyph == null) 0 else paint.measureText(glyph).toInt()
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint,
+        ) {
+            val g = glyph ?: return
+            val oldAlpha = paint.alpha
+            paint.alpha = if (g == LINE_BREAK_MARK) 110 else oldAlpha
+            canvas.drawText(g, x, y.toFloat(), paint)
+            paint.alpha = oldAlpha
+        }
+    }
+
     fun init() {
         try {
             clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -71,6 +172,15 @@ class FieldEditText :
             Timber.w(e)
         }
         minimumWidth = 400
+        // Rounded 12dp field box on the AnkiPlus surface colour
+        val pad = (12 * resources.displayMetrics.density).toInt()
+        background =
+            GradientDrawable().apply {
+                cornerRadius = 12 * resources.displayMetrics.density
+                setColor(context.getColor(R.color.ankiplus_surface_level_1))
+            }
+        setPadding(pad, pad, pad, pad)
+        setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
         origBackground = background
         // Fixes bug where new instances of this object have wrong colors, probably
         // from some reuse mechanic in Android.
@@ -214,6 +324,12 @@ class FieldEditText :
 
     companion object {
         val NEW_LINE: String = System.getProperty("line.separator")!!
+
+        private const val LINE_BREAK_MARK = "\u21B5 "
+
+        /** Markup that the clean view hides: layout tags and the non-breaking space entity. */
+        private val HIDDEN_MARKUP =
+            Regex("</?(div|p|br|span|font|b|i|u|strong|em|ul|ol|li)\\b[^>]*>|&(nbsp);", RegexOption.IGNORE_CASE)
 
         /** Converts stored `<br>` HTML line breaks to [NEW_LINE], matching [setContent]'s handling. */
         fun convertBrToNewline(
