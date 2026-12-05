@@ -23,6 +23,9 @@ class ViewerResourceHandler(
     private val assetManager = context.assets
     private val mediaDir = CollectionHelper.getMediaDirectory(context)
 
+    /** The one directory card content may load files from. */
+    internal val mediaDirectory: File get() = mediaDir
+
     fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
         val path = url.path
