@@ -105,6 +105,8 @@ class QuizActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importFrom(uri)
         }
+    private val aiGenerate =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { chooseDeck() }
 
     private fun plain(html: String): String = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().trim()
 
@@ -375,6 +377,11 @@ class QuizActivity : AppCompatActivity() {
                 }
             optionsBox.removeAllViews()
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_all_decks), true) { start("") })
+            optionsBox.addView(
+                button(getString(R.string.ankiplus_ai_generate), true) {
+                    aiGenerate.launch(android.content.Intent(this@QuizActivity, com.ichi2.anki.aigen.AiGeneratorActivity::class.java))
+                },
+            )
             optionsBox.addView(button(getString(R.string.ankiplus_quiz_import), false) { pickFile.launch(arrayOf("*/*")) })
             addSavedQuizzes()
             if (decks.isNotEmpty()) {
