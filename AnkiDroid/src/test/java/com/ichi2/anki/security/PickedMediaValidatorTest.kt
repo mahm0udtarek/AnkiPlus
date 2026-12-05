@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PickedMediaValidatorTest {
-    private val dataDir = File("/data/user/0/com.ichi2.ankiplus")
+    private val dataDir = File("/app/private/com.ichi2.ankiplus")
     private val privateRoots =
         listOf(
             dataDir,
@@ -23,7 +23,7 @@ class PickedMediaValidatorTest {
     fun `a path inside the app's own storage is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/data/user/0/com.ichi2.ankiplus/databases/collection.anki2",
+                "/app/private/com.ichi2.ankiplus/databases/collection.anki2",
                 privateRoots,
             ),
         )
@@ -33,7 +33,7 @@ class PickedMediaValidatorTest {
     fun `a traversal out of the cache into the app's storage is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/data/user/0/com.ichi2.ankiplus/cache/../../databases/collection.anki2",
+                "/app/private/com.ichi2.ankiplus/cache/../../databases/collection.anki2",
                 privateRoots,
             ),
         )
@@ -43,7 +43,7 @@ class PickedMediaValidatorTest {
     fun `a path carrying a nul byte is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/sdcard/photo.jpg\u0000/databases/collection.anki2",
+                "/external/photo.jpg\u0000/databases/collection.anki2",
                 privateRoots,
             ),
         )
@@ -51,7 +51,7 @@ class PickedMediaValidatorTest {
 
     @Test
     fun `an ordinary external path is allowed`() {
-        assertFalse(PickedMediaValidator.isInsidePrivateStorage("/sdcard/DCIM/photo.jpg", privateRoots))
+        assertFalse(PickedMediaValidator.isInsidePrivateStorage("/external/DCIM/photo.jpg", privateRoots))
         assertFalse(PickedMediaValidator.isInsidePrivateStorage(null, privateRoots))
     }
 
