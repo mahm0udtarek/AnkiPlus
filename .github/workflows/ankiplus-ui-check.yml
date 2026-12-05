@@ -175,6 +175,12 @@ jobs:
                   if find(nodes, rid="start_learning_button"):
                       return
                   shot("onboarding_%02d" % i)
+                  # The launcher is showing and the app is not: the first launch can be lost while the
+                  # emulator is still settling after boot, so start the app again.
+                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("ankiplus" in n["pkg"] for n in nodes) and not find(nodes, text="Wait"):
+                      log("onboarding: app not showing, launching again")
+                      launch()
+                      continue
                   # All-files permission gate: Continue stays disabled until the switch is on
                   cont = find(nodes, rid="continue_button")
                   if cont and not cont[0]["enabled"]:
