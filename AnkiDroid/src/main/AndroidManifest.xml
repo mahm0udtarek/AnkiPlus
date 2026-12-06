@@ -267,6 +267,16 @@
             </intent-filter>
         </activity-alias>
         <activity
+            android:name="com.ichi2.anki.aigen.AiGeneratorActivity"
+            android:label="Generate from PDF / Notes"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
+            android:exported="false" />
+        <activity
+            android:name="com.ichi2.anki.aigen.AiSettingsActivity"
+            android:label="AI Study Generator Settings"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
+            android:exported="false" />
+        <activity
             android:name="com.ichi2.anki.QuizActivity"
             android:label="@string/ankiplus_quiz"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"

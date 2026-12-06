@@ -11,6 +11,7 @@ on:
           - all
           - tabs
           - review-landscape
+          - ai
 permissions:
   contents: read
 jobs:
@@ -647,6 +648,65 @@ jobs:
               home()
 
 
+          @scenario("ai screens")
+          def s_ai():
+              sh("adb shell cmd uimode night yes")
+              time.sleep(3)
+              if open_tab("nav_more", 3):
+                  sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.25)))
+                  time.sleep(2)
+                  if present(rid="more_ai_settings"):
+                      tap(rid="more_ai_settings", wait=3)
+                  else:
+                      log("WARN: more_ai_settings row not found, starting activity directly")
+                      sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiSettingsActivity" % PKG)
+                      time.sleep(3)
+              else:
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiSettingsActivity" % PKG)
+                  time.sleep(3)
+              shot("50_ai_settings")
+              dump("50_ai_settings")
+              if present(text="AI Study Generator Settings") and present(text="Test"):
+                  log("PASS: AI settings screen opened with a Test Connection button")
+              else:
+                  log("FAIL: AI settings screen content not found")
+                  log("settings texts: " + " | ".join(n["text"] for n in dump() if n["text"])[:500])
+              sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.3)))
+              time.sleep(1)
+              shot("51_ai_settings_scrolled")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell am force-stop %s" % PKG)
+              time.sleep(1)
+              ensure_home()
+              dismiss_webview_dialog()
+              if present(rid="nav_quiz"):
+                  tap(rid="nav_quiz", wait=3)
+              else:
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity" % PKG)
+                  time.sleep(3)
+              shot("52_quiz_tab")
+              if present(text="Generate from PDF"):
+                  tap(text="Generate from PDF", wait=3)
+              else:
+                  log("WARN: Generate button not found on the Quiz tab, starting activity directly")
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiGeneratorActivity" % PKG)
+                  time.sleep(3)
+              shot("53_ai_generator")
+              dump("53_ai_generator")
+              if present(text="Generate from PDF / Notes"):
+                  log("PASS: generator screen opened")
+              else:
+                  log("FAIL: generator screen content not found")
+              texts = " | ".join(n["text"] for n in dump() if n["text"])
+              log("generator texts: " + texts[:400])
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell cmd uimode night no")
+              time.sleep(2)
+              home()
+
+
           def scan_logcat():
               log_text = sh("adb logcat -d -v time", timeout=120)
               with open(os.path.join(OUT, "logcat.txt"), "w") as f:
@@ -674,6 +734,8 @@ jobs:
                   scen = [s_home_light, s_tabs]
               if os.environ.get("UI_MODE", "all") == "review-landscape":
                   scen = [s_home_light, s_quick_add, s_review_landscape]
+              if os.environ.get("UI_MODE", "all") == "ai":
+                  scen = [s_home_light, s_ai]
               for fn in scen:
                   fn()
               bad = scan_logcat()
@@ -689,7 +751,7 @@ jobs:
               print(summary)
               if os.environ.get("GITHUB_STEP_SUMMARY"):
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                      f.write(summary + "\n")
+                      f.write(summary + "\n\n```\n" + "\n".join(LOG[-60:]) + "\n```\n")
 
 
           main()

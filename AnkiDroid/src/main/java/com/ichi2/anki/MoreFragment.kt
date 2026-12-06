@@ -50,6 +50,10 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
             navigate(PreferencesDestination.Root)
         }
 
+        binding.moreAiSettings.setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), com.ichi2.anki.aigen.AiSettingsActivity::class.java))
+        }
+
         // Help section: each opens HelpDialog with the relevant sub-items
         binding.moreHelpManual.setOnClickListener {
             Analytics.send(LinkClicked(LinkAction.OPENED_USING_ANKIDROID))
