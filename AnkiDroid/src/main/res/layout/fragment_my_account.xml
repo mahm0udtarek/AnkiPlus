@@ -62,6 +62,16 @@
                     android:layout_marginBottom="@dimen/input_layout_padding"
                     app:srcCompat="@drawable/login_logo" />
 
+                <com.ichi2.ui.FixedTextView
+                    android:id="@+id/sync_third_party_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginBottom="@dimen/input_layout_padding"
+                    android:gravity="center"
+                    android:text="@string/sync_third_party_subtitle"
+                    android:textSize="@dimen/abc_text_size_button_material"/>
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/username_layout"
                     android:layout_width="match_parent"

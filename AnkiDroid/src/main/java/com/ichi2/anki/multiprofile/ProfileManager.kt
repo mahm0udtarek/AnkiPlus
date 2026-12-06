@@ -20,6 +20,7 @@ import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.common.storage.CollectionHelper.PREF_COLLECTION_PATH
 import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.common.time.getTimestamp
+import com.ichi2.anki.startup.DEFAULT_DIRECTORY_NAME
 import com.ichi2.anki.startup.getDefaultAnkiDroidDirectory
 import org.json.JSONObject
 import timber.log.Timber
@@ -468,7 +469,7 @@ class ProfileManager private constructor(
      * is guaranteed to refer to an existing directory. Falls back to the default location if
      * the preference is unset; returns null if neither path resolves to an existing directory
      *
-     * Default profile: `<external>/AnkiDroid/` (the historical layout).
+     * Default profile: `<external>/CardPlus/` on fresh installs.
      * Non-default profile: `<external>/<profileId>/`.
      */
     private fun resolveStoredCollectionDir(profileId: ProfileId): File? {
@@ -492,7 +493,7 @@ class ProfileManager private constructor(
     private fun defaultCollectionDirFor(profileId: ProfileId): File? {
         val externalFilesDir = profileContext.getExternalFilesDir(null) ?: return null
         return if (profileId.isDefault()) {
-            File(externalFilesDir, "AnkiDroid")
+            File(externalFilesDir, DEFAULT_DIRECTORY_NAME)
         } else {
             File(externalFilesDir, profileId.value)
         }

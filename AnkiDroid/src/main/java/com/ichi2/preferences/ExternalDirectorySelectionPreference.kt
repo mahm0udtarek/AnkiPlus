@@ -18,6 +18,7 @@ import androidx.preference.ListPreferenceDialogFragmentCompat
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.common.crashreporting.runCatchingWithLog
 import com.ichi2.anki.common.utils.android.showThemedToast
+import com.ichi2.anki.startup.DEFAULT_DIRECTORY_NAME
 import com.ichi2.anki.startup.getDefaultAnkiDroidDirectory
 import com.ichi2.anki.utils.ext.containsFile
 import com.ichi2.utils.input
@@ -75,7 +76,7 @@ class ExternalDirectorySelectionPreference(
         try {
             if (!dir.isDirectory || dir.name.startsWith(".")) return false
             if (IGNORED_DIRECTORIES.contains(dir.name.lowercase())) return false
-            if (dir.name.startsWith("AnkiDroid", ignoreCase = true)) return true
+            if (dir.name.startsWith("AnkiDroid", ignoreCase = true) || dir.name.startsWith("CardPlus", ignoreCase = true)) return true
             return dir.containsFile("collection.anki2")
         } catch (e: Exception) {
             Timber.w(e, "Could not access directory")
@@ -103,7 +104,7 @@ class ExternalDirectorySelectionPreference(
         return storageRoots.flatMap { root ->
             when (val ankiFolders = root.getValidAnkiSubfolders()) {
                 // If no anki directories are found, we can list this as it is likely an SD card
-                null -> listOf(File(root, "AnkiDroid"))
+                null -> listOf(File(root, DEFAULT_DIRECTORY_NAME))
                 else -> ankiFolders
             }
         }

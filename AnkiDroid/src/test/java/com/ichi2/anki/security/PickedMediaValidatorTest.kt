@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PickedMediaValidatorTest {
-    private val dataDir = File("/app/private/com.ichi2.ankiplus")
+    private val dataDir = File("/app/private/com.mahmoudtarek.cardplus")
     private val privateRoots =
         listOf(
             dataDir,
@@ -23,7 +23,7 @@ class PickedMediaValidatorTest {
     fun `a path inside the app's own storage is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/app/private/com.ichi2.ankiplus/databases/collection.anki2",
+                "/app/private/com.mahmoudtarek.cardplus/databases/collection.anki2",
                 privateRoots,
             ),
         )
@@ -33,7 +33,7 @@ class PickedMediaValidatorTest {
     fun `a traversal out of the cache into the app's storage is refused`() {
         assertTrue(
             PickedMediaValidator.isInsidePrivateStorage(
-                "/app/private/com.ichi2.ankiplus/cache/../databases/collection.anki2",
+                "/app/private/com.mahmoudtarek.cardplus/cache/../databases/collection.anki2",
                 privateRoots,
             ),
         )

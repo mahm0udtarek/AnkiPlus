@@ -1888,7 +1888,7 @@ open class DeckPicker :
                 return true
             }
             KeyEvent.KEYCODE_Q -> {
-                Timber.i("AnkiPlus add sheet from keypress")
+                Timber.i("CardPlus add sheet from keypress")
                 showAnkiPlusAddSheet()
                 return true
             }

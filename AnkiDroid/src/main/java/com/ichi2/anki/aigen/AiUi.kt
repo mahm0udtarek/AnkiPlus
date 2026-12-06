@@ -67,6 +67,13 @@ internal object AiUi {
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
 
+    /** Google Play AI-generated content notice, shown on the generator start and preview screens. */
+    fun disclaimer(c: Context): TextView =
+        label(c, c.getString(R.string.cardplus_ai_disclaimer), 12f, MUTED).apply {
+            setPadding(0, dp(c, 8), 0, dp(c, 4))
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+
     fun heading(
         c: Context,
         text: String,

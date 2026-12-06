@@ -115,7 +115,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ichi2.ankiplus"
+        applicationId = "com.mahmoudtarek.cardplus"
         buildConfigField("String", "ACRA_URL", "\"https://ankidroid.org/acra/report\"")
         buildConfigField("String", "BACKEND_VERSION", "\"${libs.versions.ankiBackend.get()}\"")
         buildConfigField("Boolean", "ENABLE_LEAK_CANARY", "false")
@@ -123,7 +123,7 @@ android {
         buildConfigField("long", "BUILD_TIME", buildTimeMillis.get())
         // whether UI elements linking to external donation pages are shown ('play' hides them)
         buildConfigField("Boolean", "SHOW_DONATE_LINKS", "true")
-        resValue("string", "app_name", "AnkiPlus")
+        resValue("string", "app_name", "CardPlus")
 
         // The version number is of the form:
         // <major>.<minor>.<maintenance>[dev|alpha<build>|beta<build>|]
@@ -201,6 +201,7 @@ android {
             versionNameSuffix = "-debug"
             isDebuggable = true
             applicationIdSuffix = ".debug"
+            resValue("string", "app_name", "CardPlus Debug")
             splits.abi.isUniversalApk = true // Build universal APK for debug always
             // Check Crash Reports page on developer wiki for info on ACRA testing
             // buildConfigField "String", "ACRA_URL", '"https://918f7f55-f238-436c-b34f-c8b5f1331fe5-bluemix.cloudant.com/acra-ankidroid/_design/acra-storage/_update/report"'
@@ -271,6 +272,8 @@ android {
         // A 'full' build has no restrictions on storage/camera. Distributed on GitHub/F-Droid
         create("full") {
             dimension = "appStore"
+            // CardPlus ships no donation/payment links in any flavor
+            buildConfigField("Boolean", "SHOW_DONATE_LINKS", "false")
         }
     }
 

@@ -12,7 +12,7 @@ import java.io.IOException
  * Two things matter here:
  *
  * * Where the bytes come from. A content URI may point back at AnkiPlus itself
- *   (`content://.../data/data/com.ichi2.ankiplus/...` through a permissive provider, or a `file:`
+ *   (`content://.../data/data/com.mahmoudtarek.cardplus/...` through a permissive provider, or a `file:`
  *   URI straight into the app's private directory). Copying that into the collection turns the
  *   note editor into a way to read the app's own collection, backups and saved quizzes back out.
  * * What the bytes are. The provider's declared MIME type is not trustworthy, so the file's

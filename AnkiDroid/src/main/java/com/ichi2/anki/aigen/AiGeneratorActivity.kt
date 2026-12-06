@@ -165,6 +165,7 @@ class AiGeneratorActivity : AppCompatActivity() {
         if (doc != null) col.addView(AiUi.button(this, "Choose what to generate", true) { showSheet() })
         col.addView(AiUi.button(this, if (doc != null) "Choose another file" else "Choose a file", doc == null) { choose() })
         col.addView(AiUi.button(this, "AI settings", false) { startActivity(Intent(this, AiSettingsActivity::class.java)) })
+        col.addView(AiUi.disclaimer(this))
         show(col)
     }
 
@@ -446,6 +447,7 @@ class AiGeneratorActivity : AppCompatActivity() {
             ) { save(opts) }
         save.tag = SAVE_TAG
         bar.addView(save)
+        bar.addView(AiUi.disclaimer(this))
         root.addView(bar)
         refreshSave(opts, root)
         show(root)

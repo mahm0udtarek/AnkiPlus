@@ -141,7 +141,7 @@ internal fun DeckPicker.showAnkiPlusQuickAdd() {
                         }
                     }
                 } catch (e: Exception) {
-                    Timber.w(e, "AnkiPlus quick add failed")
+                    Timber.w(e, "CardPlus quick add failed")
                     e.message ?: "error"
                 }
             save.isEnabled = true

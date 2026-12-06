@@ -113,7 +113,7 @@ fun maybeSetDefaultCollectionPath(context: Context) {
  * very different things as explained above.
  *
  * @param directoryName  The leaf folder name to use at the end of the returned path.
- *                       Defaults to `"AnkiDroid"` (the historical default-profile folder name).
+ *                       Defaults to [DEFAULT_DIRECTORY_NAME] (CardPlus; existing installs keep their stored path).
  *                       Callers wanting a profile-specific layout can pass e.g. the profile id.
  * @param folder  The storage location to return the default directory for.
  *                Defaults to [selectAnkiDroidFolder].
@@ -125,7 +125,7 @@ fun maybeSetDefaultCollectionPath(context: Context) {
 @CheckResult
 fun getDefaultAnkiDroidDirectory(
     context: Context,
-    directoryName: String = "AnkiDroid",
+    directoryName: String = DEFAULT_DIRECTORY_NAME,
     folder: AnkiDroidFolder = selectAnkiDroidFolder(context),
 ): File =
     when (folder) {
@@ -138,11 +138,11 @@ fun getDefaultAnkiDroidDirectory(
  * This directory may be in emulated external storage, or can be an SD Card directory.
  *
  * @param directoryName  The folder name to use at the end of the returned path. Defaults to
- *                       `"AnkiDroid"`. Non-default profiles can pass `ProfileId` here to get a
+ *                       [DEFAULT_DIRECTORY_NAME]. Non-default profiles can pass `ProfileId` here to get a
  *                       profile-specific layout.
  * @return Absolute path to the AnkiDroid directory in primary shared/external storage
  */
-private fun legacyAnkiDroidDirectory(directoryName: String = "AnkiDroid"): File =
+private fun legacyAnkiDroidDirectory(directoryName: String = DEFAULT_DIRECTORY_NAME): File =
     File(Environment.getExternalStorageDirectory(), directoryName)
 
 /**
@@ -194,3 +194,6 @@ fun resetAnkiDroidDirectory(
     Timber.d("resetting AnkiDroid directory to %s", directory)
     context.sharedPrefs().edit { putString(CollectionHelper.PREF_COLLECTION_PATH, directory.absolutePath) }
 }
+
+/** Folder name used for the default collection directory on a fresh install. */
+const val DEFAULT_DIRECTORY_NAME = "CardPlus"

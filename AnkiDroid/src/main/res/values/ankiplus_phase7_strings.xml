@@ -19,7 +19,7 @@
     <string name="ankiplus_quiz_add_to_deck_title">Add to deck</string>
     <string name="ankiplus_quiz_add_to_deck_done">Added to %1$s</string>
     <string name="ankiplus_quiz_add_to_deck_failed">Could not add this card</string>
-    <string name="ankiplus_more_summary_title">AnkiPlus</string>
+    <string name="ankiplus_more_summary_title">CardPlus</string>
     <string name="ankiplus_more_daily_goal">Daily goal</string>
     <string name="ankiplus_more_goal_less">Decrease daily goal</string>
     <string name="ankiplus_more_goal_more">Increase daily goal</string>
