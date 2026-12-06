@@ -41,6 +41,8 @@
     </plurals>
     <string name="ankiplus_quiz_next">Next</string>
     <string name="ankiplus_quiz_finish">Finish</string>
+    <string name="ankiplus_ai_generate">Generate from PDF / Notes</string>
+    <string name="ankiplus_ai_settings">AI Study Generator Settings</string>
     <string name="ankiplus_quiz_import">Import quiz file</string>
     <string name="ankiplus_quiz_import_failed">Could not import this file</string>
     <string name="ankiplus_quiz_read_failed">Could not read the file.</string>

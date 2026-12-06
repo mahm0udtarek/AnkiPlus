@@ -46,3 +46,6 @@
 # Ignore unused packages
 -dontwarn javax.naming.**
 -dontwarn org.ietf.jgss.**
+# AI study generator: PDFBox optional JPEG2000 support is not bundled
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.bouncycastle.**
