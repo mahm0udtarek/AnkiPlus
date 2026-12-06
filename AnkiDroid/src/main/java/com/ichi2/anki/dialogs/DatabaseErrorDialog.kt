@@ -64,6 +64,7 @@ import com.ichi2.anki.startup.getDefaultAnkiDroidDirectory
 import com.ichi2.anki.startup.resetAnkiDroidDirectory
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.utils.ext.dismissAllDialogFragments
+import com.ichi2.utils.LogScrubber
 import com.ichi2.utils.TruncatedString
 import com.ichi2.utils.UiUtil.makeBold
 import com.ichi2.utils.cancelable
@@ -449,7 +450,7 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
             ).joinToString(separator = "\n")
 
         context.copyToClipboard(
-            TruncatedString.from(combinedInfo),
+            TruncatedString.from(LogScrubber.scrub(context, combinedInfo)),
             failureMessageId = CommonString.about_ankidroid_error_copy_debug_info,
         )
     }

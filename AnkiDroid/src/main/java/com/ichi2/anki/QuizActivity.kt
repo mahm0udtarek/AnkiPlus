@@ -23,6 +23,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.htmlEncode
@@ -81,17 +82,65 @@ class QuizActivity : AppCompatActivity() {
     private val shown = HashMap<Int, List<String>>()
     private val outcomes = HashMap<Int, Boolean>()
     private val flags = HashSet<Int>()
-    private var retrying = false
-    private var quizLimit = 10
-    private var timedExam = false
     private var examTimer: CountDownTimer? = null
-    private var examRemainingMs = 0L
     private var pool: List<Q> = emptyList()
     private var order: List<Q> = emptyList()
-    private var index = 0
-    private var score = 0
-    private var query = ""
     private var loadJob: Job? = null
+
+    /**
+     * Owns the session, so it outlives the activity and survives process death.
+     * The scalars below read and write it directly, which keeps every call site unchanged.
+     */
+    private val session: QuizSessionViewModel by viewModels()
+
+    private var retrying: Boolean
+        get() = session.state.retrying
+        set(value) {
+            session.state = session.state.copy(retrying = value)
+        }
+
+    private var quizLimit: Int
+        get() = session.state.quizLimit
+        set(value) {
+            session.state = session.state.copy(quizLimit = value)
+        }
+
+    private var timedExam: Boolean
+        get() = session.state.timedExam
+        set(value) {
+            session.state = session.state.copy(timedExam = value)
+        }
+
+    private var examRemainingMs: Long
+        get() = session.state.examRemainingMs
+        set(value) {
+            session.state = session.state.copy(examRemainingMs = value)
+        }
+
+    private var index: Int
+        get() = session.state.index
+        set(value) {
+            session.state = session.state.copy(index = value)
+        }
+
+    private var score: Int
+        get() = session.state.score
+        set(value) {
+            session.state = session.state.copy(score = value)
+        }
+
+    private var query: String
+        get() = session.state.query
+        set(value) {
+            session.state = session.state.copy(query = value)
+        }
+
+    private var savedId: String?
+        get() = session.state.savedId
+        set(value) {
+            session.state = session.state.copy(savedId = value)
+        }
+
     private var distMap: Map<Q, List<String>> = emptyMap()
     private lateinit var ctaButton: MaterialButton
     private lateinit var bar: LinearLayout
@@ -99,7 +148,6 @@ class QuizActivity : AppCompatActivity() {
     private val optionRows = ArrayList<OptionRow>()
     private lateinit var scroller: ScrollView
     private var imported: List<Q> = emptyList()
-    private var savedId: String? = null
     private val store by lazy { QuizStore(java.io.File(filesDir, "quizzes")) }
     private val pickFile =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -345,6 +393,11 @@ class QuizActivity : AppCompatActivity() {
             insets
         }
         setContentView(frame)
+        if (session.restored) {
+            // A session was running when this activity was last destroyed: put it back as it was.
+            restoreSession()
+            return
+        }
         val uri = intent?.data
         val deckName = intent?.getStringExtra(EXTRA_DECK_NAME)
         if (uri != null) {
@@ -616,12 +669,12 @@ class QuizActivity : AppCompatActivity() {
 
     private fun questionTitle(): String {
         val base = getString(R.string.ankiplus_quiz_question_n_of_m, index + 1, order.size)
-        return if (examTimer != null) "$base \u00B7 ${clock(examRemainingMs)}" else base
+        return if (timedExam) "$base \u00B7 ${clock(examRemainingMs)}" else base
     }
 
-    private fun startExamTimer() {
+    private fun startExamTimer(remaining: Long = -1L) {
         cancelExamTimer()
-        examRemainingMs = order.size * EXAM_SECONDS_PER_QUESTION * 1000L
+        examRemainingMs = if (remaining > 0L) remaining else order.size * EXAM_SECONDS_PER_QUESTION * 1000L
         examTimer =
             object : CountDownTimer(examRemainingMs, 1000L) {
                 override fun onTick(millisUntilFinished: Long) {
@@ -637,6 +690,30 @@ class QuizActivity : AppCompatActivity() {
                     show()
                 }
             }.start()
+    }
+
+    override fun onPause() {
+        // The exam clock stops the moment the app leaves the screen: backgrounding or locking
+        // the phone must never burn exam time.
+        pauseExamTimer()
+        persistSession()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumeExamTimer()
+    }
+
+    private fun pauseExamTimer() {
+        if (examTimer == null) return
+        examTimer?.cancel()
+        examTimer = null
+    }
+
+    private fun resumeExamTimer() {
+        if (!timedExam || examTimer != null || examRemainingMs <= 0L || index >= order.size) return
+        startExamTimer(examRemainingMs)
     }
 
     override fun onDestroy() {
@@ -940,6 +1017,42 @@ class QuizActivity : AppCompatActivity() {
         show()
     }
 
+    /** Puts back a session that outlived the activity: same questions, same options, same place. */
+    private fun restoreSession() {
+        val state = session.state
+        order = state.questions.map { it.toQ() }
+        picks.clear()
+        picks.putAll(state.picks)
+        shown.clear()
+        shown.putAll(state.shown)
+        outcomes.clear()
+        outcomes.putAll(state.outcomes)
+        flags.clear()
+        flags.addAll(state.flags)
+        imported = emptyList()
+        distMap = emptyMap()
+        show()
+        resumeExamTimer()
+    }
+
+    /** Stores the session so a resize, a rotation or process death cannot lose it. */
+    private fun persistSession() {
+        session.state =
+            session.state.copy(
+                questions = order.map { it.toSessionQuestion() },
+                picks = HashMap(picks),
+                shown = HashMap(shown),
+                outcomes = HashMap(outcomes),
+                flags = HashSet(flags),
+            )
+        session.save()
+    }
+
+    private fun Q.toSessionQuestion(): QuizQuestion =
+        QuizQuestion(question, answer, did, parent, tags, qw, choices, correctIdx, explanation)
+
+    private fun QuizQuestion.toQ(): Q = Q(question, answer, did, parent, tags, qw, choices, correctIdx, explanation)
+
     private fun resetSession() {
         picks.clear()
         shown.clear()
@@ -1129,8 +1242,8 @@ class QuizActivity : AppCompatActivity() {
                     optionsBox.addView(button(getString(R.string.ankiplus_quiz_choose_another), true) { chooseDeck() })
                     return@launch
                 }
-                show()
                 if (timedExam) startExamTimer()
+                show()
             }
     }
 
@@ -1218,6 +1331,7 @@ class QuizActivity : AppCompatActivity() {
         if (!retrying) savedId?.let { store.setFlags(it, flags) }
         if (isAnswered(index)) statusView.text = statsText()
         updateFlagButton()
+        persistSession()
     }
 
     private fun updateFlagButton() {
@@ -1526,6 +1640,11 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun show() {
+        showInternal()
+        persistSession()
+    }
+
+    private fun showInternal() {
         optionsBox.removeAllViews()
         optionRows.clear()
         flagButton.visibility = View.GONE
@@ -1554,7 +1673,10 @@ class QuizActivity : AppCompatActivity() {
             showMulti(q)
             return
         }
-        val options = if (q.choices.isNotEmpty()) q.choices else ((distMap[q] ?: emptyList()) + q.answer).shuffled()
+        // Reuse the options already drawn for this question: a redraw must not reshuffle them.
+        val options =
+            shown[index]
+                ?: if (q.choices.isNotEmpty()) q.choices else ((distMap[q] ?: emptyList()) + q.answer).shuffled()
         shown[index] = options
         addRows(options, checkboxes = false)
         bar.visibility = View.VISIBLE
