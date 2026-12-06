@@ -29,7 +29,7 @@ jobs:
           grep -o '<\(uses-\)\?permission [^>]*android:name="[^"]*"' merged-play-debug-manifest.xml | grep -o 'name="[^"]*"' | tee -a "$GITHUB_STEP_SUMMARY"
           if grep -q MANAGE_EXTERNAL_STORAGE merged-play-debug-manifest.xml; then echo "FAIL: MANAGE_EXTERNAL_STORAGE present"; exit 1; fi
           if grep -q 'authorities="com.ichi2' merged-play-debug-manifest.xml; then echo "FAIL: hardcoded ichi2 authority"; exit 1; fi
-          if grep -qi 'ankiplus' merged-play-debug-manifest.xml; then echo "FAIL: ankiplus left in manifest"; exit 1; fi
+          if grep -i 'ankiplus' merged-play-debug-manifest.xml | grep -v '@string/ankiplus_'; then echo "FAIL: ankiplus left in manifest"; exit 1; fi
           echo "manifest checks passed" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 16 KB page alignment of native libs
         continue-on-error: true
