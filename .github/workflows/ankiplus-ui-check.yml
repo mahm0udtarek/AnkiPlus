@@ -593,6 +593,7 @@ jobs:
                   log("PASS: AI settings screen opened with a Test Connection button")
               else:
                   log("FAIL: AI settings screen content not found")
+                  log("settings texts: " + " | ".join(n["text"] for n in dump() if n["text"])[:500])
               sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.3)))
               time.sleep(1)
               shot("51_ai_settings_scrolled")
@@ -671,7 +672,7 @@ jobs:
               print(summary)
               if os.environ.get("GITHUB_STEP_SUMMARY"):
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                      f.write(summary + "\n")
+                      f.write(summary + "\n\n```\n" + "\n".join(LOG[-60:]) + "\n```\n")
 
 
           main()
