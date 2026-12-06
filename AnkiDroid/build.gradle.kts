@@ -223,10 +223,6 @@ android {
             // Issue 6009: allow disabling JaCoCo to speed up debug builds.
             // A Gradle property also allows the preference to be shared across worktrees.
             isTestCoverageEnabled = project.isCoverageEnabled()
-
-            // make the icon red if in debug mode
-            resValue("color", "anki_foreground_icon_color_0", "#FF2EE0B5")
-            resValue("color", "anki_foreground_icon_color_1", "#FF0C9A8A")
         }
         named("release") {
             isTestCoverageEnabled = testReleaseBuild
@@ -244,9 +240,6 @@ android {
             if (project.hasProperty("customName")) {
                 resValue("string", "app_name", project.property("customName").toString())
             }
-
-            resValue("color", "anki_foreground_icon_color_0", "#FF2EE0B5")
-            resValue("color", "anki_foreground_icon_color_1", "#FF0C9A8A")
         }
 
         create("benchmark") {

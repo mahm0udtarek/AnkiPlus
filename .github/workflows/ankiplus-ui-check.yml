@@ -179,7 +179,7 @@ jobs:
                   shot("onboarding_%02d" % i)
                   # The launcher is showing and the app is not: the first launch can be lost while the
                   # emulator is still settling after boot, so start the app again.
-                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("ankiplus" in n["pkg"] for n in nodes):
+                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("cardplus" in n["pkg"] for n in nodes):
                       log("onboarding: app not showing, launching again")
                       launch()
                       continue
@@ -586,14 +586,14 @@ jobs:
               time.sleep(2)
               shot("61_landscape_question")
               q = dump("61_landscape_question")
-              log("question nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in q if (n["id"] or n["text"]) and "ankiplus" in n["pkg"])[:2500])
+              log("question nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in q if (n["id"] or n["text"]) and "cardplus" in n["pkg"])[:2500])
               shown = tap(text="Show answer", required=False, wait=3) or tap(desc="Show answer", required=False, wait=3)
               if not shown:
                   sh("adb shell input tap %d %d" % (W // 2, int(H * 0.5)))
                   time.sleep(3)
               shot("62_landscape_answer")
               nodes = dump("62_landscape_answer")
-              log("answer nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in nodes if (n["id"] or n["text"]) and "ankiplus" in n["pkg"])[:3500])
+              log("answer nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in nodes if (n["id"] or n["text"]) and "cardplus" in n["pkg"])[:3500])
               ease = {}
               for label in ["Again", "Hard", "Good", "Easy"]:
                   hits = find(nodes, text=label) or find(nodes, desc=label)
@@ -604,7 +604,7 @@ jobs:
                   top = min(b[1] for b in ease.values())
                   bottom = max(b[3] for b in ease.values())
                   log("MEASURE ease dock band top=%dpx bottom=%dpx height=%dpx = %.1f%% of window height %d" % (top, bottom, bottom - top, 100.0 * (bottom - top) / H, H))
-                  above = [n for n in nodes if "ankiplus" in n["pkg"] and n["box"][3] <= top and (n["id"] or n["text"])]
+                  above = [n for n in nodes if "cardplus" in n["pkg"] and n["box"][3] <= top and (n["id"] or n["text"])]
                   if above:
                       low = max(above, key=lambda n: n["box"][3])
                       log("MEASURE lowest element above dock: %s %r box=%s gap=%dpx" % (low["id"].split("/")[-1], low["text"], low["box"], top - low["box"][3]))
@@ -714,7 +714,7 @@ jobs:
               bad = []
               for line in log_text.splitlines():
                   if "FATAL EXCEPTION" in line or "ANR in" in line or ("AndroidRuntime" in line and "Shutting down" in line):
-                      if PKG.split(".debug")[0].split("ankiplus")[0] in line or "ankiplus" in line or "FATAL" in line or "ANR" in line:
+                      if PKG.split(".debug")[0].split("cardplus")[0] in line or "cardplus" in line or "FATAL" in line or "ANR" in line:
                           bad.append(line)
               return bad
 
@@ -722,7 +722,7 @@ jobs:
           def main():
               global PKG, W, H
               pk = sh("adb shell pm list packages")
-              cands = [l.split(":")[1].strip() for l in pk.splitlines() if "ankiplus" in l]
+              cands = [l.split(":")[1].strip() for l in pk.splitlines() if "cardplus" in l]
               PKG = cands[0]
               log("package " + PKG)
               sh("adb shell appops set --uid %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
