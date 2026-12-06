@@ -14,7 +14,8 @@ CardPlus is an unofficial, modified version of the open-source AnkiDroid flashca
 
 - Your decks, cards, notes, media and review history are stored on your device.
 - CardPlus has no user accounts of its own and no developer-run servers. The developer does not receive your data.
-- Data leaves your device only when you use an optional feature described below: AnkiWeb sync, AI card generation, or crash and usage reports.
+- Nothing leaves your device except what you send yourself: your own AnkiWeb sync account, and your own AI provider when you run the AI generator.
+- CardPlus has no crash reporting and no analytics.
 
 ## Data stored on your device
 
@@ -40,9 +41,9 @@ When you choose a PDF, Markdown or text file and ask the generator to create car
 
 Nothing is sent until you start a generation. The text is processed by that provider under its own terms and privacy policy. The developer does not receive it. Do not generate from documents containing information you are not allowed to share with the provider. AI-generated content may contain inaccuracies. Review and edit cards before saving.
 
-## Optional: crash reports and usage statistics
+## No crash reports, no analytics
 
-Crash reports and anonymous usage statistics are inherited from AnkiDroid. By default CardPlus asks before sending a crash report, and usage statistics are sent only if you opt in. You can change this in Settings. When enabled, reports are sent to the services configured in the source code (AnkiDroid's crash-report server and Google Analytics). Reports contain technical details such as device model, Android version, app version and the error; the app removes file paths and similar details from logs before sending.
+CardPlus does not send crash reports or usage statistics to anyone. The crash reporting and analytics code inherited from AnkiDroid is switched off: it has no server address and no measurement ID, and there is no setting that turns it on. If the app crashes, the details stay on your device.
 
 ## Permissions
 

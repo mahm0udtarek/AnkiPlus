@@ -3,8 +3,8 @@
   <item android:drawable="@color/ankiplus_launch_bg"/>
   <!-- CardPlus mark (no text) -->
   <item
-      android:width="108dp"
-      android:height="108dp"
+      android:width="240dp"
+      android:height="240dp"
       android:gravity="center"
       android:drawable="@drawable/ankiplus_splash_icon"/>
 </layer-list>

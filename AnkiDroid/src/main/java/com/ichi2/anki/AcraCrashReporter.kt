@@ -11,7 +11,6 @@ import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.webkit.WebViewCompat
 import com.ichi2.anki.analytics.AnkiDroidCrashReportDialog
-import com.ichi2.anki.analytics.AnkiDroidUsageAnalytics
 import com.ichi2.anki.common.analytics.Analytics
 import com.ichi2.anki.common.crashreporting.CrashReportService
 import com.ichi2.anki.common.crashreporting.CrashReporter
@@ -21,8 +20,6 @@ import com.ichi2.anki.common.crashreporting.CrashReporter.Companion.FEEDBACK_REP
 import com.ichi2.anki.common.crashreporting.CrashReporter.Companion.FEEDBACK_REPORT_NEVER
 import com.ichi2.anki.common.exception.ManuallyReportedException
 import com.ichi2.anki.common.preferences.sharedPrefs
-import com.ichi2.anki.common.time.TimeManager
-import com.ichi2.anki.exception.UserSubmittedException
 import com.ichi2.anki.servicelayer.ThrowableFilterService
 import com.ichi2.utils.WebViewDebugging.setDataDirectorySuffix
 import org.acra.ACRA
@@ -63,8 +60,6 @@ private object AcraCrashReporter : CrashReporter {
         private set
     private lateinit var application: Application
     private const val WEBVIEW_VER_NAME = "WEBVIEW_VER_NAME"
-    private const val MIN_INTERVAL_MS = 60000
-    private const val EXCEPTION_MESSAGE = "Exception report sent by user manually. See: 'Comment/USER_COMMENT'"
 
     private enum class ToastType(
         @StringRes private val toastMessageRes: Int,
@@ -121,9 +116,10 @@ private object AcraCrashReporter : CrashReporter {
                         .withEnabled(dialogEnabled)
                         .build(),
                     HttpSenderConfigurationBuilder()
+                        // CardPlus has no report server: nothing is ever sent
                         .withHttpMethod(HttpSender.Method.PUT)
                         .withUri(BuildConfig.ACRA_URL)
-                        .withEnabled(true)
+                        .withEnabled(false)
                         .build(),
                     ToastConfigurationBuilder()
                         .withText(toastText)
@@ -161,12 +157,9 @@ private object AcraCrashReporter : CrashReporter {
         //   the new language string ?
         toastText = ToastType.AUTO_TOAST.getToastMessage(application)
 
-        // Setup logging and crash reporting
-        if (BuildConfig.DEBUG) {
-            setDebugACRAConfig(application.sharedPrefs())
-        } else {
-            setProductionACRAConfig(application.sharedPrefs())
-        }
+        // CardPlus never sends crash reports: reporting is off in every build type and
+        // there is no setting that turns it back on
+        setDebugACRAConfig(application.sharedPrefs())
         if (ACRA.isACRASenderServiceProcess() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             try {
                 setDataDirectorySuffix("acra")
@@ -327,60 +320,11 @@ private object AcraCrashReporter : CrashReporter {
         setReportingMode(newValue)
         // If the user changed error reporting, make sure future reports have a chance to post
         deleteLimiterData(ctx)
-        // We also need to re-chain our UncaughtExceptionHandlers
-        AnkiDroidUsageAnalytics.reinitialize(ctx.applicationContext)
         ThrowableFilterService.reInitialize()
     }
 
-    /**
-     * @return the status of the report, true if the report was sent, false if the report is already
-     *  submitted
-     */
-    override fun sendReport(activity: android.app.Activity): Boolean {
-        val ankiActivity = activity as AnkiActivity
-        val preferences = ankiActivity.sharedPrefs()
-        val reportMode = preferences.getString(FEEDBACK_REPORT_KEY, "")
-        return if (FEEDBACK_REPORT_NEVER == reportMode) {
-            preferences.edit { putBoolean(ACRA.PREF_DISABLE_ACRA, false) }
-            toastText = ToastType.MANUAL_TOAST.getToastMessage(application)
-            createAcraCoreConfigBuilder()
-            val sendStatus = sendReportFor(ankiActivity)
-            dialogEnabled = false
-            createAcraCoreConfigBuilder()
-            preferences.edit { putBoolean(ACRA.PREF_DISABLE_ACRA, true) }
-            sendStatus
-        } else {
-            sendReportFor(ankiActivity)
-        }
-    }
-
-    private fun sendReportFor(activity: AnkiActivity): Boolean {
-        val currentTimestamp = TimeManager.time.intTimeMS()
-        val lastReportTimestamp = getTimestampOfLastReport(activity)
-        return if (currentTimestamp - lastReportTimestamp > MIN_INTERVAL_MS) {
-            deleteLimiterData(activity)
-            sendExceptionReport(
-                UserSubmittedException(EXCEPTION_MESSAGE),
-                "AnkiDroidApp.HelpDialog",
-            )
-            true
-        } else {
-            false
-        }
-    }
-
-    /**
-     * Check the ACRA report store and return the timestamp of the last report.
-     *
-     * @param activity the Activity used for Context access when interrogating ACRA reports
-     * @return the timestamp of the most recent report, or -1 if no reports at all
-     */
-    private fun getTimestampOfLastReport(activity: AnkiActivity): Long =
-        LimiterData
-            .load(activity)
-            .reportMetadata
-            .filter { it.exceptionClass == UserSubmittedException::class.java.name }
-            .maxOfOrNull { it.timestamp?.timeInMillis ?: -1L } ?: -1L
+    /** CardPlus has no report server, so there is nothing to send. */
+    override fun sendReport(activity: android.app.Activity): Boolean = false
 }
 
 /**
