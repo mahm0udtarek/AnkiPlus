@@ -12,7 +12,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.text.parseAsHtml
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CommonString
@@ -26,7 +25,6 @@ import com.ichi2.anki.scheduling.Fsrs
 import com.ichi2.anki.servicelayer.DebugInfoService
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
-import com.ichi2.utils.IntentUtil
 import com.ichi2.utils.TruncatedString
 import com.ichi2.utils.VersionUtils.pkgVersionName
 import com.ichi2.utils.copyToClipboard
@@ -100,6 +98,12 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             movementMethod = LinkMovementMethod.getInstance()
         }
 
+        // Attribution and trademark disclaimer
+        binding.attributionDescription.apply {
+            text = getString(R.string.cardplus_about_attribution, sourceCodeLink).parseAsHtml()
+            movementMethod = LinkMovementMethod.getInstance()
+        }
+
         // Donate text
         if (BuildConfig.SHOW_DONATE_LINKS) {
             val donateLink = getString(R.string.link_opencollective_donate)
@@ -112,9 +116,8 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             binding.donateDescription.isVisible = false
         }
 
-        binding.rateAnkiDroid.setOnClickListener {
-            IntentUtil.tryOpenIntent(requireActivity(), AnkiDroidApp.getMarketIntent(requireContext()))
-        }
+        // The market link of upstream AnkiDroid is not CardPlus's listing, so there is no rate button
+        binding.rateAnkiDroid.isVisible = false
 
         binding.openChangelog.setOnClickListener {
             navigate(ChangelogDestination)

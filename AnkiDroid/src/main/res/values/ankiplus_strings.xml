@@ -41,6 +41,8 @@
     </plurals>
     <string name="ankiplus_quiz_next">Next</string>
     <string name="ankiplus_quiz_finish">Finish</string>
+    <string name="ankiplus_ai_generate">Generate from PDF / Notes</string>
+    <string name="ankiplus_ai_settings">AI Study Generator Settings</string>
     <string name="ankiplus_quiz_import">Import quiz file</string>
     <string name="ankiplus_quiz_import_failed">Could not import this file</string>
     <string name="ankiplus_quiz_read_failed">Could not read the file.</string>
@@ -80,5 +82,8 @@
     <string name="ankiplus_quiz_missed_deck">Quiz missed: %1$s</string>
     <string name="ankiplus_quiz_more_glyph" translatable="false">⋮</string>
     <string name="ankiplus_compact_summary">%1$d/%2$d Today · Streak %3$d</string>
+    <string name="cardplus_about_attribution_title">Attribution and disclaimer</string>
+    <string name="cardplus_about_attribution"><![CDATA[CardPlus is an unofficial, modified version of <a href=\"%1$s\">AnkiDroid</a>, which is built on Anki. Original work copyright the AnkiDroid contributors and Ankitects Pty Ltd. CardPlus adds a new interface and an AI card generator. Changes are listed in the source code history.<br><br>CardPlus is not affiliated with, endorsed by or sponsored by AnkiDroid, Anki or Ankitects Pty Ltd. \"Anki\" and \"AnkiDroid\" are trademarks of their respective owners and are used here only to describe compatibility.<br><br>AnkiWeb is a third-party sync service operated independently by Ankitects Pty Ltd.]]></string>
+    <string name="cardplus_ai_disclaimer">AI-generated content may contain inaccuracies. Review and edit cards before saving.</string>
 </resources>
 

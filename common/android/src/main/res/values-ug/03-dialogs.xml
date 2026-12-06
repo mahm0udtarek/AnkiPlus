@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid شەخسىيەت تۈزۈمى</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb شەخسىيەت تۈزۈمى</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb ماددا ۋە شەرتلەر</string>
-    <string name="help_title_send_exception">كاشىلا ئوڭشاش دوكلاتى يوللايدۇ</string>
     <string name="help_dialog_exception_report_debounce">دوكلات يوللانغان</string>
     <string name="help_dialog_exception_report_sent">دوكلات يوللانغان ئىدى!</string>
     <!--Sync-->

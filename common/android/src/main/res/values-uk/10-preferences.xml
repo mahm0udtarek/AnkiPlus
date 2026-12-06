@@ -316,9 +316,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Загальні</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Пошук</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">Допоможіть зробити AnkiDroid кращим!</string>
-    <string name="analytics_title" maxLength="41">Поділитися інформацією про використання функцій</string>
-    <string name="analytics_summ">Ви можете зробити власний внесок в AnkiDroid, допомагаючи розробникам побачити, які функції використовуються найчастіше</string>
     <string name="note_editor_replace_newlines" maxLength="41">Замінити нові рядки на HTML</string>
     <string name="note_editor_replace_newlines_summ">Замінювати у редакторі записів будь-які випадки &lt;br&gt; на нові рядки під час редагування картки.</string>
     <string name="type_in_answer_focus" maxLength="41">Переходити до «Ввести відповідь»</string>

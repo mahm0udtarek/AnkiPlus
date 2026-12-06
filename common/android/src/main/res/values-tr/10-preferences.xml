@@ -307,9 +307,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Genel</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Arama</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">AnkiDroid\'in iyileştirilmesine yardım et!</string>
-    <string name="analytics_title" maxLength="41">Özellik kullanımını paylaş</string>
-    <string name="analytics_summ">Geliştirme ekibinin insanların hangi özellikleri kullandığını görmesine yardım ederek AnkiDroid\'e katkıda bulunabilirsiniz.</string>
     <string name="note_editor_replace_newlines" maxLength="41">Satırbaşlarını HTML\'le değiştir</string>
     <string name="note_editor_replace_newlines_summ">Not düzenleyicide kart düzenlerken bütün &lt;br&gt;\'leri yeni satıra çevir.</string>
     <string name="type_in_answer_focus" maxLength="41">\"Cevabı yaz\"a odaklan</string>

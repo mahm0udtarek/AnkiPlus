@@ -161,7 +161,6 @@
     <string name="help_item_ankidroid_privacy_policy">Kebijakan privasi AnkiDroid</string>
     <string name="help_item_ankiweb_privacy_policy">Kebijakan privasi AnkiWeb</string>
     <string name="help_item_ankiweb_terms_and_conditions">Syarat dan ketentuan AnkiWeb</string>
-    <string name="help_title_send_exception">Kirim laporan hasil troubleshooting</string>
     <string name="help_dialog_exception_report_debounce">Laporan telah dikirim</string>
     <string name="help_dialog_exception_report_sent">Laporan terkirim!</string>
     <!--Sync-->

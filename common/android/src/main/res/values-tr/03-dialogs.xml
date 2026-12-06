@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid gizlilik poliçesi</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb gizlilik poliçesi</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb kullanım koşulları</string>
-    <string name="help_title_send_exception">Sorun giderme raporu gönder</string>
     <string name="help_dialog_exception_report_debounce">Rapor zaten gönderildi</string>
     <string name="help_dialog_exception_report_sent">Rapor gönderildi!</string>
     <!--Sync-->

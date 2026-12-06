@@ -11,6 +11,7 @@ on:
           - all
           - tabs
           - review-landscape
+          - ai
 permissions:
   contents: read
 jobs:
@@ -178,7 +179,7 @@ jobs:
                   shot("onboarding_%02d" % i)
                   # The launcher is showing and the app is not: the first launch can be lost while the
                   # emulator is still settling after boot, so start the app again.
-                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("ankiplus" in n["pkg"] for n in nodes):
+                  if any("nexuslauncher" in n["pkg"] for n in nodes) and not any("cardplus" in n["pkg"] for n in nodes):
                       log("onboarding: app not showing, launching again")
                       launch()
                       continue
@@ -585,14 +586,14 @@ jobs:
               time.sleep(2)
               shot("61_landscape_question")
               q = dump("61_landscape_question")
-              log("question nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in q if (n["id"] or n["text"]) and "ankiplus" in n["pkg"])[:2500])
+              log("question nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in q if (n["id"] or n["text"]) and "cardplus" in n["pkg"])[:2500])
               shown = tap(text="Show answer", required=False, wait=3) or tap(desc="Show answer", required=False, wait=3)
               if not shown:
                   sh("adb shell input tap %d %d" % (W // 2, int(H * 0.5)))
                   time.sleep(3)
               shot("62_landscape_answer")
               nodes = dump("62_landscape_answer")
-              log("answer nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in nodes if (n["id"] or n["text"]) and "ankiplus" in n["pkg"])[:3500])
+              log("answer nodes: " + " | ".join("%s %s %s" % (n["id"].split("/")[-1], n["text"], n["box"]) for n in nodes if (n["id"] or n["text"]) and "cardplus" in n["pkg"])[:3500])
               ease = {}
               for label in ["Again", "Hard", "Good", "Easy"]:
                   hits = find(nodes, text=label) or find(nodes, desc=label)
@@ -603,7 +604,7 @@ jobs:
                   top = min(b[1] for b in ease.values())
                   bottom = max(b[3] for b in ease.values())
                   log("MEASURE ease dock band top=%dpx bottom=%dpx height=%dpx = %.1f%% of window height %d" % (top, bottom, bottom - top, 100.0 * (bottom - top) / H, H))
-                  above = [n for n in nodes if "ankiplus" in n["pkg"] and n["box"][3] <= top and (n["id"] or n["text"])]
+                  above = [n for n in nodes if "cardplus" in n["pkg"] and n["box"][3] <= top and (n["id"] or n["text"])]
                   if above:
                       low = max(above, key=lambda n: n["box"][3])
                       log("MEASURE lowest element above dock: %s %r box=%s gap=%dpx" % (low["id"].split("/")[-1], low["text"], low["box"], top - low["box"][3]))
@@ -647,6 +648,65 @@ jobs:
               home()
 
 
+          @scenario("ai screens")
+          def s_ai():
+              sh("adb shell cmd uimode night yes")
+              time.sleep(3)
+              if open_tab("nav_more", 3):
+                  sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.25)))
+                  time.sleep(2)
+                  if present(rid="more_ai_settings"):
+                      tap(rid="more_ai_settings", wait=3)
+                  else:
+                      log("WARN: more_ai_settings row not found, starting activity directly")
+                      sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiSettingsActivity" % PKG)
+                      time.sleep(3)
+              else:
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiSettingsActivity" % PKG)
+                  time.sleep(3)
+              shot("50_ai_settings")
+              dump("50_ai_settings")
+              if present(text="AI Study Generator Settings") and present(text="Test"):
+                  log("PASS: AI settings screen opened with a Test Connection button")
+              else:
+                  log("FAIL: AI settings screen content not found")
+                  log("settings texts: " + " | ".join(n["text"] for n in dump() if n["text"])[:500])
+              sh("adb shell input swipe %d %d %d %d 400" % (W // 2, int(H * 0.8), W // 2, int(H * 0.3)))
+              time.sleep(1)
+              shot("51_ai_settings_scrolled")
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell am force-stop %s" % PKG)
+              time.sleep(1)
+              ensure_home()
+              dismiss_webview_dialog()
+              if present(rid="nav_quiz"):
+                  tap(rid="nav_quiz", wait=3)
+              else:
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.QuizActivity" % PKG)
+                  time.sleep(3)
+              shot("52_quiz_tab")
+              if present(text="Generate from PDF"):
+                  tap(text="Generate from PDF", wait=3)
+              else:
+                  log("WARN: Generate button not found on the Quiz tab, starting activity directly")
+                  sh("adb shell am start -W -n %s/com.ichi2.anki.aigen.AiGeneratorActivity" % PKG)
+                  time.sleep(3)
+              shot("53_ai_generator")
+              dump("53_ai_generator")
+              if present(text="Generate from PDF / Notes"):
+                  log("PASS: generator screen opened")
+              else:
+                  log("FAIL: generator screen content not found")
+              texts = " | ".join(n["text"] for n in dump() if n["text"])
+              log("generator texts: " + texts[:400])
+              sh("adb shell input keyevent 4")
+              time.sleep(1)
+              sh("adb shell cmd uimode night no")
+              time.sleep(2)
+              home()
+
+
           def scan_logcat():
               log_text = sh("adb logcat -d -v time", timeout=120)
               with open(os.path.join(OUT, "logcat.txt"), "w") as f:
@@ -654,7 +714,7 @@ jobs:
               bad = []
               for line in log_text.splitlines():
                   if "FATAL EXCEPTION" in line or "ANR in" in line or ("AndroidRuntime" in line and "Shutting down" in line):
-                      if PKG.split(".debug")[0].split("ankiplus")[0] in line or "ankiplus" in line or "FATAL" in line or "ANR" in line:
+                      if PKG.split(".debug")[0].split("cardplus")[0] in line or "cardplus" in line or "FATAL" in line or "ANR" in line:
                           bad.append(line)
               return bad
 
@@ -662,7 +722,7 @@ jobs:
           def main():
               global PKG, W, H
               pk = sh("adb shell pm list packages")
-              cands = [l.split(":")[1].strip() for l in pk.splitlines() if "ankiplus" in l]
+              cands = [l.split(":")[1].strip() for l in pk.splitlines() if "cardplus" in l]
               PKG = cands[0]
               log("package " + PKG)
               sh("adb shell appops set --uid %s MANAGE_EXTERNAL_STORAGE allow" % PKG)
@@ -674,6 +734,8 @@ jobs:
                   scen = [s_home_light, s_tabs]
               if os.environ.get("UI_MODE", "all") == "review-landscape":
                   scen = [s_home_light, s_quick_add, s_review_landscape]
+              if os.environ.get("UI_MODE", "all") == "ai":
+                  scen = [s_home_light, s_ai]
               for fn in scen:
                   fn()
               bad = scan_logcat()
@@ -689,7 +751,7 @@ jobs:
               print(summary)
               if os.environ.get("GITHUB_STEP_SUMMARY"):
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                      f.write(summary + "\n")
+                      f.write(summary + "\n\n```\n" + "\n".join(LOG[-60:]) + "\n```\n")
 
 
           main()

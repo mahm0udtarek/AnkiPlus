@@ -1,0 +1,47 @@
+name: CardPlus play build check
+on:
+  workflow_dispatch:
+  push:
+    branches: [cardplus/rebrand]
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build play debug
+        run: ./gradlew :AnkiDroid:assemblePlayDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx5g
+      - name: Check merged manifest
+        run: |
+          m=$(find AnkiDroid/build/intermediates -path '*playDebug*' -name AndroidManifest.xml | grep -i merged | head -1)
+          echo "manifest: $m"
+          cp "$m" merged-play-debug-manifest.xml
+          grep -o 'package="[^"]*"' merged-play-debug-manifest.xml | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "authorities:" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -o 'android:authorities="[^"]*"' merged-play-debug-manifest.xml | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "permissions:" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -o '<\(uses-\)\?permission [^>]*android:name="[^"]*"' merged-play-debug-manifest.xml | grep -o 'name="[^"]*"' | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -q MANAGE_EXTERNAL_STORAGE merged-play-debug-manifest.xml; then echo "FAIL: MANAGE_EXTERNAL_STORAGE present"; exit 1; fi
+          if grep -q 'authorities="com.ichi2' merged-play-debug-manifest.xml; then echo "FAIL: hardcoded ichi2 authority"; exit 1; fi
+          if grep -i 'ankiplus' merged-play-debug-manifest.xml | grep -v '@string/ankiplus_'; then echo "FAIL: ankiplus left in manifest"; exit 1; fi
+          echo "manifest checks passed" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 16 KB page alignment of native libs
+        continue-on-error: true
+        run: |
+          zipalign="$(ls $ANDROID_HOME/build-tools/*/zipalign | sort -V | tail -1)"
+          for f in AnkiDroid/build/outputs/apk/play/debug/*.apk; do
+            echo "APK: $f" | tee -a "$GITHUB_STEP_SUMMARY"
+            "$zipalign" -c -P 16 -v 4 "$f" | grep -E '\.so|Verification' | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cardplus-play-debug
+          path: |
+            merged-play-debug-manifest.xml
+            AnkiDroid/build/outputs/apk/play/debug/*arm64*.apk
+          if-no-files-found: warn

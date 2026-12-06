@@ -25,7 +25,6 @@
 <resources>
     <!-- Feedback.java -->
     <string name="empty_string"></string>
-    <string name="error_reporting_choice" maxLength="41">Modo de informe de erros</string>
     <string name="feedback_disclaimer">Aviso: Non recollemos información persoal como o enderezo de correo electrónico, teléfono, ou o IMEI do teléfono. Recollemos algunha información sobre o teu dispositivo como o fabricante, modelo e versión do Android, alén doutras informacións relacionadas coa natureza dos erros e dos pasos que levaron a eles.</string>
     <string name="feedback_title">Suxerencias para o AnkDroid</string>
     <string name="feedback_default_text">Por favor, introduce os teus comentarios ou información sobre o erro que esteas reportando.</string>

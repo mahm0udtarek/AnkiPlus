@@ -12,7 +12,7 @@ import java.io.File
 
 /** The default collection path in public storage: `~/AnkiDroid` */
 val publicCollectionPath: String
-    get() = File(Environment.getExternalStorageDirectory(), "AnkiDroid").absolutePath
+    get() = File(Environment.getExternalStorageDirectory(), "CardPlus").absolutePath
 
 /** 'All files access' (`MANAGE_EXTERNAL_STORAGE`) is granted */
 @SuppressLint("NewApi") // isExternalStorageManager requires R: callers run at API 30 or above

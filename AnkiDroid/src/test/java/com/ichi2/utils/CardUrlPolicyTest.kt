@@ -8,13 +8,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CardUrlPolicyTest {
-    private val mediaDir = File("/app/private/com.ichi2.ankiplus/files/ankidroid/media")
+    private val mediaDir = File("/app/private/com.mahmoudtarek.cardplus/files/ankidroid/media")
 
     @Test
     fun `a media file is allowed`() {
         assertTrue(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media/photo.jpg",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media/photo.jpg",
                 mediaDir,
             ),
         )
@@ -24,7 +24,7 @@ class CardUrlPolicyTest {
     fun `the media directory itself is allowed`() {
         assertTrue(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media",
                 mediaDir,
             ),
         )
@@ -34,7 +34,7 @@ class CardUrlPolicyTest {
     fun `a file outside the media directory is refused`() {
         assertFalse(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/databases/collection.anki2",
+                "file:///app/private/com.mahmoudtarek.cardplus/databases/collection.anki2",
                 mediaDir,
             ),
         )
@@ -44,7 +44,7 @@ class CardUrlPolicyTest {
     fun `a sibling directory sharing the media prefix is refused`() {
         assertFalse(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media-backup/photo.jpg",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media-backup/photo.jpg",
                 mediaDir,
             ),
         )
@@ -54,7 +54,7 @@ class CardUrlPolicyTest {
     fun `dot dot traversal out of the media directory is refused`() {
         assertFalse(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media/../../../databases/collection.anki2",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media/../../../databases/collection.anki2",
                 mediaDir,
             ),
         )
@@ -64,7 +64,7 @@ class CardUrlPolicyTest {
     fun `percent encoded traversal is refused`() {
         assertFalse(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media/%2e%2e/%2e%2e/%2e%2e/databases/collection.anki2",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media/%2e%2e/%2e%2e/%2e%2e/databases/collection.anki2",
                 mediaDir,
             ),
         )
@@ -74,7 +74,7 @@ class CardUrlPolicyTest {
     fun `a path carrying a nul byte is refused`() {
         assertFalse(
             CardUrlPolicy.isFileUrlAllowed(
-                "file:///app/private/com.ichi2.ankiplus/files/ankidroid/media/photo.jpg\u0000.png",
+                "file:///app/private/com.mahmoudtarek.cardplus/files/ankidroid/media/photo.jpg\u0000.png",
                 mediaDir,
             ),
         )

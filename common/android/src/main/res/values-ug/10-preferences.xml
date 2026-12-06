@@ -309,9 +309,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">ئادەتتىكى</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">ئىزدە</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">AnkiDroid نى ياخشىلاشقا ياردەملىشىڭ!</string>
-    <string name="analytics_title" maxLength="41">ئىقتىدار ئىشلىتىشنى ھەمبەھىرلەيدۇ</string>
-    <string name="analytics_summ">ئىشلەتكۈچىلەرنىڭ قايسى ئىقتىدارلارنى ئىشلىتىدىغانلىقىنى ئىگىلەش ئارقىلى ئىجادكارلارغا ياردەم بېرىپ  AnkiDroid قا تۆھپە قوشالايسىز</string>
     <string name="note_editor_replace_newlines" maxLength="41">يېڭى قۇرنى HTML بىلەن ئالماشتۇرىدۇ</string>
     <string name="note_editor_replace_newlines_summ">خاتىرە تەھرىرلىگۈچتە، كارتا تەھرىرلىگەندە &lt;br&gt; ھەر قاندىغى قۇر ئالماشتۇرۇشقا ئايلاندۇرۇلىدۇ.</string>
     <string name="type_in_answer_focus" maxLength="41">(جاۋاب كىرگۈزۈش) كە مەركەزلىشىدۇ</string>

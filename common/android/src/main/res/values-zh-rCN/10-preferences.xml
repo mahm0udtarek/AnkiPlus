@@ -304,9 +304,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">常规</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">搜索</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">帮助改进 AnkiDroid！</string>
-    <string name="analytics_title" maxLength="41">分享软件使用情况</string>
-    <string name="analytics_summ">通过让开发人员了解您在使用哪些功能，您可用让 AnkiDroid 变得更好</string>
     <string name="note_editor_replace_newlines" maxLength="41">用 HTML 替换换行</string>
     <string name="note_editor_replace_newlines_summ">在笔记编辑器中，编辑卡片时将所有的&lt;br&gt;转换为换行符。</string>
     <string name="type_in_answer_focus" maxLength="41">定位答案输入框</string>

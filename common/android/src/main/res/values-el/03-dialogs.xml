@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">Πολιτική απορρήτου AnkiDroid</string>
     <string name="help_item_ankiweb_privacy_policy">Πολιτική απορρήτου AnkiWeb</string>
     <string name="help_item_ankiweb_terms_and_conditions">Όροι και προϋποθέσεις του AnkiWeb</string>
-    <string name="help_title_send_exception">Αποστολή αναφοράς αντιμετώπισης προβλημάτων</string>
     <string name="help_dialog_exception_report_debounce">Η αναφορά έχει ήδη υποβληθεί</string>
     <string name="help_dialog_exception_report_sent">Η αναφορά εστάλη!</string>
     <!--Sync-->

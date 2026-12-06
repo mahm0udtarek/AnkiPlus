@@ -1,15 +1,10 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:opacity="opaque">
   <!-- The background color, preferably the same as your normal theme -->
   <item android:drawable="@color/ankiplus_launch_bg"/>
-  <!-- AnkiPlus teal star -->
+  <!-- CardPlus mark (no text) -->
   <item
-      android:width="108dp"
-      android:height="108dp"
+      android:width="240dp"
+      android:height="240dp"
       android:gravity="center"
       android:drawable="@drawable/ankiplus_splash_icon"/>
-  <!-- AnkiPlus wordmark -->
-  <item
-      android:top="200dp"
-      android:gravity="center"
-      android:drawable="@drawable/launch_text"/>
 </layer-list>

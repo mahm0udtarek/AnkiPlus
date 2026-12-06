@@ -25,7 +25,6 @@
 <resources>
     <!-- Feedback.java -->
     <string name="empty_string"></string>
-    <string name="error_reporting_choice" maxLength="41">وضعية الإبلاغ عن الأخطاء</string>
     <string name="feedback_disclaimer">تنويه: لا نجمع أي معلومات شخصية عنك مثل عنوان البريد الإلكتروني الخاص بك أو رَقْم هاتفك أو IMEI الخاص بهاتفك. لكننا نجمع بعض المعلومات عن جهازك مثل الشركة المصنعة والطراز ونسخة أندرويد الخاص بجهازك، فضلا عن طبيعة تقارير الخطأ بحد ذاتها والخطوات التي أدت إلى حدوثها.</string>
     <string name="feedback_title">آراء واقتراحات حول آنكي درويد</string>
     <string name="feedback_default_text">أدخِل ملاحظاتك أو أدخِل معلومات عن طبيعة أي عُطل تُبلِّغ عنه.</string>

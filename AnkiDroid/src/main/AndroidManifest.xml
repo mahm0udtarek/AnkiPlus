@@ -42,6 +42,9 @@
     <!-- Disabled on Play Store -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- The :api library merges uses-permission entries for upstream AnkiDroid's permission; CardPlus does not use them -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" tools:node="remove" />
+    <uses-permission android:name="com.ichi2.anki.debug.permission.READ_WRITE_DATABASE" tools:node="remove" />
     <permission android:name="${applicationId}.permission.READ_WRITE_DATABASE"
                 android:label="@string/read_write_permission_label"
                 android:description="@string/read_write_permission_description"
@@ -266,6 +269,16 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity-alias>
+        <activity
+            android:name="com.ichi2.anki.aigen.AiGeneratorActivity"
+            android:label="Generate from PDF / Notes"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
+            android:exported="false" />
+        <activity
+            android:name="com.ichi2.anki.aigen.AiSettingsActivity"
+            android:label="AI Study Generator Settings"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|layoutDirection"
+            android:exported="false" />
         <activity
             android:name="com.ichi2.anki.QuizActivity"
             android:label="@string/ankiplus_quiz"

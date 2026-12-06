@@ -177,6 +177,31 @@
                     android:textAppearance="?attr/textAppearanceBodyLarge" />
             </LinearLayout>
 
+            <!-- AI Study Generator settings -->
+            <LinearLayout
+                android:id="@+id/more_ai_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:importantForAccessibility="no"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="16dp"
+                    app:srcCompat="@drawable/ic_card_question"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <com.ichi2.ui.FixedTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ankiplus_ai_settings"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </LinearLayout>
+
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

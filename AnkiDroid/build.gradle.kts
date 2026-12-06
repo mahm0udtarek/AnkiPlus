@@ -115,15 +115,15 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ichi2.ankiplus"
-        buildConfigField("String", "ACRA_URL", "\"https://ankidroid.org/acra/report\"")
+        applicationId = "com.mahmoudtarek.cardplus"
+        buildConfigField("String", "ACRA_URL", "\"\"")
         buildConfigField("String", "BACKEND_VERSION", "\"${libs.versions.ankiBackend.get()}\"")
         buildConfigField("Boolean", "ENABLE_LEAK_CANARY", "false")
         buildConfigField("String", "GIT_COMMIT_HASH", "\"${gitCommitHash.get()}\"")
         buildConfigField("long", "BUILD_TIME", buildTimeMillis.get())
         // whether UI elements linking to external donation pages are shown ('play' hides them)
         buildConfigField("Boolean", "SHOW_DONATE_LINKS", "true")
-        resValue("string", "app_name", "AnkiPlus")
+        resValue("string", "app_name", "CardPlus")
 
         // The version number is of the form:
         // <major>.<minor>.<maintenance>[dev|alpha<build>|beta<build>|]
@@ -152,33 +152,6 @@ android {
         testApplicationId = "com.ichi2.anki.tests"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "com.ichi2.testutils.NewCollectionPathTestRunner"
-
-        // GA4 Measurement Protocol api_secret. Sourced from `local.properties`
-        // (ANALYTICS_API_KEY) or the ANALYTICS_API_KEY env var; falls back to
-        // a dummy value so contributor builds still compile.
-        //
-        // The dummy key is rejected by GA's ingest, so analytics requests from
-        // unsigned/local builds go nowhere this means `setDevMode()` (100%
-        // sampling) has no observable effect on a build without the real key.
-        //
-        // Google documents the api_secret as private, and the Measurement Protocol
-        // as intended for trusted/server-side use:
-        // https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events#api_secret
-        // Shipping it in the APK means anyone can extract it and post junk events to
-        // the property, which would corrupt our reporting. We accept that: there is no
-        // server-side path for an offline-first app, the property holds no user data,
-        // and a polluted property can be rotated by issuing a new secret.
-        val properties = Properties()
-        val localPropsFile = project.rootProject.file("local.properties")
-        if (localPropsFile.exists()) {
-            properties.load(localPropsFile.inputStream())
-        }
-
-        val apiKey =
-            properties.getProperty("ANALYTICS_API_KEY")?.takeIf { it.isNotEmpty() }
-                ?: System.getenv("ANALYTICS_API_KEY")?.takeIf { it.isNotEmpty() } ?: "DUMMY_API_XXX"
-        // Keep credentials out of BuildConfig: ACRA collects its fields through reflection.
-        resValue("string", "ga_api_secret", apiKey)
     }
     signingConfigs {
         create("release") {
@@ -201,6 +174,7 @@ android {
             versionNameSuffix = "-debug"
             isDebuggable = true
             applicationIdSuffix = ".debug"
+            resValue("string", "app_name", "CardPlus Debug")
             splits.abi.isUniversalApk = true // Build universal APK for debug always
             // Check Crash Reports page on developer wiki for info on ACRA testing
             // buildConfigField "String", "ACRA_URL", '"https://918f7f55-f238-436c-b34f-c8b5f1331fe5-bluemix.cloudant.com/acra-ankidroid/_design/acra-storage/_update/report"'
@@ -222,10 +196,6 @@ android {
             // Issue 6009: allow disabling JaCoCo to speed up debug builds.
             // A Gradle property also allows the preference to be shared across worktrees.
             isTestCoverageEnabled = project.isCoverageEnabled()
-
-            // make the icon red if in debug mode
-            resValue("color", "anki_foreground_icon_color_0", "#FF2EE0B5")
-            resValue("color", "anki_foreground_icon_color_1", "#FF0C9A8A")
         }
         named("release") {
             isTestCoverageEnabled = testReleaseBuild
@@ -243,9 +213,6 @@ android {
             if (project.hasProperty("customName")) {
                 resValue("string", "app_name", project.property("customName").toString())
             }
-
-            resValue("color", "anki_foreground_icon_color_0", "#FF2EE0B5")
-            resValue("color", "anki_foreground_icon_color_1", "#FF0C9A8A")
         }
 
         create("benchmark") {
@@ -271,6 +238,8 @@ android {
         // A 'full' build has no restrictions on storage/camera. Distributed on GitHub/F-Droid
         create("full") {
             dimension = "appStore"
+            // CardPlus ships no donation/payment links in any flavor
+            buildConfigField("Boolean", "SHOW_DONATE_LINKS", "false")
         }
     }
 
@@ -821,6 +790,11 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.commons.io) // FileUtils.contentEquals
     implementation(libs.okhttp)
+    // PDF text extraction for the AI study generator. Only loaded when a PDF is opened.
+    // bcpkix is only used for public-key encrypted PDFs, which the generator does not open. Its TLS helper classes also fail lint.
+    implementation(libs.pdfbox.android) {
+        exclude(group = "org.bouncycastle", module = "bcpkix-jdk15to18")
+    }
     implementation(libs.slf4j.api)
     implementation(libs.jakewharton.timber)
     implementation(libs.jsoup)

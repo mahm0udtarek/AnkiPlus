@@ -25,7 +25,6 @@
 <resources>
     <!-- Feedback.java -->
     <string name="empty_string"></string>
-    <string name="error_reporting_choice" maxLength="41">Xatolik haqida xabar beriş rejimi</string>
     <string name="feedback_disclaimer">Ogohlantiriş: Biz sizni elektron poçta manzilingiz, telefon raqamingiz yoki telefoningiz IMEI kabi şaxsiy maʼlumotlarni töplamaymiz. Biz qurilmangiz haqida baʼzi maʼlumotlarni töplaymiz, masalan, işlab çiqaruvçi, Android modeli va versiyasi, şuningdek, xabar qilingan xatolarning özi va ularning paydo bölişiga olib kelgan qadamlar.</string>
     <string name="feedback_title">AnkiDroid haqida fikr-mulohaza</string>
     <string name="feedback_default_text">Fikr-mulohazalaringiz yoki duç kelayotgan xatoliklaringiz haqida maʼlumot kiriting.</string>

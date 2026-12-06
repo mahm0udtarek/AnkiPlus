@@ -175,7 +175,7 @@ internal class NoteEditorMultimediaController(
             val context = fragment.requireContext()
             if (PickedMediaValidator.isInsidePrivateStorage(uri.path, privateStorageRoots(context))) {
                 // Do not log the path: it is attacker-controlled and warn logs are reported to ACRA.
-                Timber.w("Rejected media pick that points inside AnkiPlus's own private storage")
+                Timber.w("Rejected media pick that points inside CardPlus's own private storage")
                 return null
             }
             val inputStream = context.contentResolver.openInputStreamSafe(uri) ?: return null
