@@ -22,9 +22,6 @@
     <!-- 11-arrays.xml used to contain arrays. This caused problems when changing the ordering.
     Now arrays are defined in constants.xml, and the strings are here -->
     <!-- error_reporting_choice_labels -->
-    <string name="error_reporting_choice_always_report">नेहमी नोंदवा</string>
-    <string name="error_reporting_choice_never_report">कधीही रिपोर्ट करू नका</string>
-    <string name="error_reporting_choice_ask_user">मला विचार</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">वर्तमान डेक वापरा</string>
     <string name="add_to_deck_decide_by_note_type">नोट प्रकाराद्वारे निर्णय घ्या</string>

@@ -308,9 +308,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Allgemein</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Suchen</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">Helfen Sie mit, AnkiDroid zu verbessern!</string>
-    <string name="analytics_title" maxLength="41">Funktionsnutzung teilen</string>
-    <string name="analytics_summ">Sie können zu AnkiDroid beitragen, indem Sie dem Entwicklerteam Einblick gewähren, welche Funktionen Sie verwenden</string>
     <string name="note_editor_replace_newlines" maxLength="41">Zeilenumbrüche durch HTML ersetzen</string>
     <string name="note_editor_replace_newlines_summ">Im Notizeditor sollten beim Bearbeiten einer Karteikarte alle Vorkommen von &lt;br&gt; in Zeilenumbrüche umgewandelt werden.</string>
     <string name="type_in_answer_focus" maxLength="41">Auf »Antwort eingeben« fokussieren</string>

@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">𐌰𐌽𐌺𐌴𐌹𐌳𐍂𐌰𐌿𐌳𐍃 𐌲𐌰𐍂𐌴𐌳𐌴𐌹𐌽𐍃 𐍃𐌿𐌽𐌳𐍂𐌰𐌻𐌴𐌹𐌺𐌴𐌹𐌽𐍃</string>
     <string name="help_item_ankiweb_privacy_policy">𐌰𐌽𐌺𐌴𐌹𐌳𐍂𐌰𐌿𐌳𐍃 𐌲𐌰𐍂𐌴𐌳𐌴𐌹𐌽𐍃 𐍃𐌿𐌽𐌳𐍂𐌰𐌻𐌴𐌹𐌺𐌴𐌹𐌽𐍃</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb terms and conditions</string>
-    <string name="help_title_send_exception">Send troubleshooting report</string>
     <string name="help_dialog_exception_report_debounce">𐌼𐌴𐍂𐌹𐌸𐌰 𐌾𐌿 𐌹𐌽𐍃𐌰𐌽𐌳𐌹𐌳𐌰 𐌹𐍃𐍄</string>
     <string name="help_dialog_exception_report_sent">𐌼𐌴𐍂𐌹𐌸𐌰 𐌹𐌽𐍃𐌰𐌽𐌳𐌹𐌳𐌰!</string>
     <!--Sync-->

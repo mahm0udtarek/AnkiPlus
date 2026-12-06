@@ -168,7 +168,6 @@
     <string name="help_item_ankidroid_privacy_policy">מדיניות פרטיות של AnkiDroid</string>
     <string name="help_item_ankiweb_privacy_policy">מדיניות הפרטיות של AnkiWeb</string>
     <string name="help_item_ankiweb_terms_and_conditions">תנאים והגבלות של AnkiWeb</string>
-    <string name="help_title_send_exception">שלח דוח פתרון בעיות</string>
     <string name="help_dialog_exception_report_debounce">הדוח כבר הוגש</string>
     <string name="help_dialog_exception_report_sent">הדוח נשלח!</string>
     <!--Sync-->

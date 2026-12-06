@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid privacy policy</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb privacy policy</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb terms and conditions</string>
-    <string name="help_title_send_exception">ದೋಷನಿವಾರಣೆ ವರದಿಯನ್ನು ಕಳುಹಿಸಿ</string>
     <string name="help_dialog_exception_report_debounce">ಈಗಾಗಲೇ ವರದಿ ಸಲ್ಲಿಸಲಾಗಿದೆ</string>
     <string name="help_dialog_exception_report_sent">ವರದಿ ಕಳುಹಿಸಲಾಗಿದೆ!</string>
     <!--Sync-->

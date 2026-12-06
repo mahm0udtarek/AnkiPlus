@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid গোপনীয়তা নীতি</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb গোপনীয়তা নীতি</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb নিয়ম ও শর্তাবলী</string>
-    <string name="help_title_send_exception">একটি সমস্যা সমাধান প্রতিবেদন জমা দিন</string>
     <string name="help_dialog_exception_report_debounce">রিপোর্ট ইতিমধ্যে জমা দেওয়া হয়েছে</string>
     <string name="help_dialog_exception_report_sent">রিপোর্ট পাঠানো হয়েছে!</string>
     <!--Sync-->

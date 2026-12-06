@@ -308,9 +308,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Allmänt</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Sök</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">Hjälp till att förbättra AnkiDroid!</string>
-    <string name="analytics_title" maxLength="41">Dela funktionsanvändning</string>
-    <string name="analytics_summ">Du kan bidra till AnkiDroid genom att hjälpa utvecklingslaget se vilka funktioner som används</string>
     <string name="note_editor_replace_newlines" maxLength="41">Ersätt radbrytningar med HTML</string>
     <string name="note_editor_replace_newlines_summ">Konvertera alla förekomster av &lt;br&gt; till radbrytningar när du redigerar ett kort i anteckningsredigeraren</string>
     <string name="type_in_answer_focus" maxLength="41">Fokusera på ‘skriv in svar’</string>

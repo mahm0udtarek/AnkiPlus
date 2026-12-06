@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroidi privaatsuspoliitika</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiDroidi privaatsuspoliitika</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWebi kasutustingimused</string>
-    <string name="help_title_send_exception">Send troubleshooting report</string>
     <string name="help_dialog_exception_report_debounce">Aruanne on juba saadetud</string>
     <string name="help_dialog_exception_report_sent">Aruanne on saadetud!</string>
     <!--Sync-->

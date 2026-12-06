@@ -161,7 +161,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroidプライバシーポリシー</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWebプライバシーポリシー</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb利用規約</string>
-    <string name="help_title_send_exception">トラブルシューティング用レポートを送信</string>
     <string name="help_dialog_exception_report_debounce">レポートはすでに送信されました</string>
     <string name="help_dialog_exception_report_sent">レポートは送信済みです</string>
     <!--Sync-->

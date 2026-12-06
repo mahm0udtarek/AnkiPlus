@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid தனியுரிமைக் கொள்கை</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb தனியுரிமைக் கொள்கை</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb விதிமுறைகள் மற்றும் நிபந்தனைகள்</string>
-    <string name="help_title_send_exception">சரிசெய்தல் அறிக்கையை அனுப்பவும்</string>
     <string name="help_dialog_exception_report_debounce">அறிக்கை ஏற்கனவே சமர்ப்பிக்கப்பட்டுள்ளது</string>
     <string name="help_dialog_exception_report_sent">அறிக்கை அனுப்பப்பட்டது!</string>
     <!--Sync-->

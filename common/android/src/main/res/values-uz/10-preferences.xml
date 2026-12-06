@@ -307,9 +307,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Umumiy</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Qidiriş</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">AnkiDroidʼni yaxşilaşga yordamlaşing!</string>
-    <string name="analytics_title" maxLength="41">Funksiyalarni işlatişimni ulaşiş</string>
-    <string name="analytics_summ">Dasturçilarga odamlar qaysi funksiyalardan foydalanayotganligini körişga yordam beriş orqali AnkiDroidʼga hissa qöşişingiz mumkin</string>
     <string name="note_editor_replace_newlines" maxLength="41">Yangi qatorlarni HTML bilan almaştiriş</string>
     <string name="note_editor_replace_newlines_summ">In the note editor, convert any instances of &lt;br&gt; to newlines when editing a card.</string>
     <string name="type_in_answer_focus" maxLength="41">‘Javobni kiritiş’ maydoniga ötiş</string>

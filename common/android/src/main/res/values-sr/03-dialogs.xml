@@ -167,7 +167,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid privacy policy</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb privacy policy</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb terms and conditions</string>
-    <string name="help_title_send_exception">Send troubleshooting report</string>
     <string name="help_dialog_exception_report_debounce">Report already submitted</string>
     <string name="help_dialog_exception_report_sent">Report was sent!</string>
     <!--Sync-->

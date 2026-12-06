@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [cardplus/rebrand]
-    paths: ['.github/workflows/cardplus-play-build.yml']
 jobs:
   play:
     runs-on: ubuntu-latest

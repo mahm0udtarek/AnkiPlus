@@ -164,7 +164,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid maxfiylik siyosati</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb maxfiylik siyosati</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb talab va şartlari</string>
-    <string name="help_title_send_exception">Nosozliklarni bartaraf etiş haqida hisobotni jönatiş</string>
     <string name="help_dialog_exception_report_debounce">Hisobot allaqaçon jönatildi</string>
     <string name="help_dialog_exception_report_sent">Hisobot jönatildi!</string>
     <!--Sync-->

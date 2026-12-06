@@ -161,7 +161,6 @@
     <string name="help_item_ankidroid_privacy_policy">AnkiDroid隱私政策</string>
     <string name="help_item_ankiweb_privacy_policy">AnkiWeb 隱私政策</string>
     <string name="help_item_ankiweb_terms_and_conditions">AnkiWeb 條款及細則</string>
-    <string name="help_title_send_exception">發送除錯回報</string>
     <string name="help_dialog_exception_report_debounce">回報已經提交</string>
     <string name="help_dialog_exception_report_sent">已發送報告！</string>
     <!--Sync-->

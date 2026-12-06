@@ -308,9 +308,6 @@
     <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Generale</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Chirca</string>
     <!-- analytics options -->
-    <string name="analytics_dialog_title">Agiuda·nos a megiorare AnkiDroid!</string>
-    <string name="analytics_title" maxLength="41">Cumpartzi s\'impreu de sas funtzionalidades</string>
-    <string name="analytics_summ">Podes contribuire a AnkiDroid agiudende s\'iscuadra de isvilupu a bìdere ite funtzionalidades impreat sa gente</string>
     <string name="note_editor_replace_newlines" maxLength="41">Remplasa sas lìnias noas cun s\'HTML</string>
     <string name="note_editor_replace_newlines_summ">In s\'editore de notas, cunverte totu sos &lt;br&gt; in lìnias noas cando modìficas una carta.</string>
     <string name="type_in_answer_focus" maxLength="41">Pone in evidèntzia ‘iscrie sa risposta’</string>
